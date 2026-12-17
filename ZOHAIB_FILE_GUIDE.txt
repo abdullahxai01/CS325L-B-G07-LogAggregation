@@ -1,0 +1,66 @@
+Zohaib Hayat — Collectors (B7)
+Study and module responsibility pack, not a standalone build or authorship record.
+
+PRIMARY FILES
+collector/collector.cpp
+collector/collector_worker.cpp
+samples/a.log
+samples/b.log
+experiments/collector_results.csv
+experiments/graphs/collector.svg
+xv6/setlogquantum.patch
+
+SHARED REFERENCE FILES (prepare Collector-related sections only)
+common/dashboard.h
+common/ipc.cpp
+common/ipc.h
+common/options.h
+common/process.cpp
+common/process.h
+common/queue.cpp
+common/queue.h
+common/scheduling.cpp
+common/scheduling.h
+common/signals.cpp
+common/signals.h
+common/sync.cpp
+common/sync.h
+common/threads.cpp
+common/threads.h
+gui/dashboard.cpp
+gui/dashboard.h
+gui/graphs.cpp
+gui/pipeline.cpp
+gui/main.cpp
+gui/CMakeLists.txt
+experiments/run.cpp
+experiments/plot.py
+launcher.cpp
+run.sh
+Makefile
+LICENSE
+xv6/README.md
+xv6/TEST_RESULTS.txt
+docs/m2.md
+docs/m3.md
+docs/m4.md
+docs/m5.md
+docs/m6.md
+docs/m7.md
+tests/test_m1.sh
+tests/test_m2.sh
+tests/test_m3.sh
+tests/test_m4.sh
+tests/test_m5.sh
+tests/test_m6.py
+tests/process_checks.cpp
+tests/ipc_test.cpp
+tests/sync_test.cpp
+tests/sync_injection.cpp
+tests/thread_injection.cpp
+tests/algorithms_test.cpp
+tests/check_results.py
+tests/dashboard_test.cpp
+
+M1 fork/exec/waitpid; M2 worker pipe, raw_logs out, pipeline_status in; M3 SIGCHLD; M4 Reader/Forwarder and 1 MiB reader stack; M5 raw queue mutex/semaphore; M6 FCFS/RR; M7 Collector panel; xv6 setlogquantum and testquantum (inside patch).
+Phase 10 files are absent from supplied ZIP. Use the full original repository to build and run.

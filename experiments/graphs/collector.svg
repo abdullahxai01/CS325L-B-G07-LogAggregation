@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560">
+<title>Collector scheduling — FCFS vs Round Robin</title>
+<rect width="960" height="560" fill="white"/>
+<g font-family="DejaVu Sans, sans-serif" font-size="15" fill="#233651">
+<text x="40" y="46" font-size="28" font-weight="bold">Collector scheduling</text>
+<text x="40" y="77" fill="#50647b">Same arrivals and service times for both policies. Round Robin quantum = 2 simulated ms.</text>
+<text transform="translate(32 309) rotate(-90)" text-anchor="middle">Average waiting time (simulated ms)</text>
+<text x="468" y="535" text-anchor="middle">Number of jobs</text>
+<path d="M108 464.0H828" stroke="#dae3ec"/>
+<text x="94" y="469.0" text-anchor="end">0</text>
+<path d="M108 402.0H828" stroke="#dae3ec"/>
+<text x="94" y="407.0" text-anchor="end">100</text>
+<path d="M108 340.0H828" stroke="#dae3ec"/>
+<text x="94" y="345.0" text-anchor="end">200</text>
+<path d="M108 278.0H828" stroke="#dae3ec"/>
+<text x="94" y="283.0" text-anchor="end">300</text>
+<path d="M108 216.0H828" stroke="#dae3ec"/>
+<text x="94" y="221.0" text-anchor="end">400</text>
+<path d="M108 154.0H828" stroke="#dae3ec"/>
+<text x="94" y="159.0" text-anchor="end">500</text>
+<text x="144.00" y="493" text-anchor="middle">10</text>
+<text x="180.00" y="493" text-anchor="middle">20</text>
+<text x="288.00" y="493" text-anchor="middle">50</text>
+<text x="468.00" y="493" text-anchor="middle">100</text>
+<text x="828.00" y="493" text-anchor="middle">200</text>
+<path d="M108 114h42" stroke="#065fa3" stroke-width="3" />
+<text x="161" y="119">FCFS</text>
+<polyline points="144.00,453.96 180.00,444.97 288.00,411.62 468.00,356.63 828.00,238.41" stroke="#065fa3" fill="none" stroke-width="3" />
+<circle cx="144.00" cy="453.96" r="6" stroke="#065fa3" stroke-width="3" fill="white"/>
+<circle cx="180.00" cy="444.97" r="6" stroke="#065fa3" stroke-width="3" fill="white"/>
+<circle cx="288.00" cy="411.62" r="6" stroke="#065fa3" stroke-width="3" fill="white"/>
+<circle cx="468.00" cy="356.63" r="6" stroke="#065fa3" stroke-width="3" fill="white"/>
+<circle cx="828.00" cy="238.41" r="6" stroke="#065fa3" stroke-width="3" fill="white"/>
+<circle cx="129.00" cy="114.00" r="6" stroke="#065fa3" stroke-width="3" fill="white"/>
+<text x="844" y="243.41" fill="#065fa3" font-weight="bold">363.85 ms</text>
+<path d="M343 114h42" stroke="#bd480c" stroke-width="3" stroke-dasharray="9 5"/>
+<text x="396" y="119">Round Robin</text>
+<polyline points="144.00,453.96 180.00,440.78 288.00,395.45 468.00,327.14 828.00,171.98" stroke="#bd480c" fill="none" stroke-width="3" stroke-dasharray="9 5"/>
+<rect x="140.00" y="449.96" width="8" height="8" fill="#bd480c"/>
+<rect x="176.00" y="436.78" width="8" height="8" fill="#bd480c"/>
+<rect x="284.00" y="391.45" width="8" height="8" fill="#bd480c"/>
+<rect x="464.00" y="323.14" width="8" height="8" fill="#bd480c"/>
+<rect x="824.00" y="167.98" width="8" height="8" fill="#bd480c"/>
+<rect x="360.00" y="110.00" width="8" height="8" fill="#bd480c"/>
+<text x="844" y="176.98" fill="#bd480c" font-weight="bold">471.005 ms</text>
+</g></svg>
