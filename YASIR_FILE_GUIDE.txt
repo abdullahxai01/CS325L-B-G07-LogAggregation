@@ -1,0 +1,6 @@
+Yasir Hadi — Parser & Filter (B7)
+
+Main files: parser/parser.cpp, parser/parser_worker.cpp, config/severity.conf.
+M1: fork, exec, waitpid. M2: worker pipe, raw_logs input, parsed_logs output. M3: SIGUSR1 filter reload, SIGINT shutdown. M4: Parser and Filter threads, parser stack 1 MiB. M5: pending records semaphore and parsed queue mutex. M6: SJF vs non-preemptive Priority; experiments/parser_results.csv and experiments/graphs/parser.svg. M7: parser panel in shared gui files. xv6: setlogpriority.patch (includes testpriority); consult xv6/README.md for patch dependencies.
+Shared common, GUI, launcher, experiment and test files are included unchanged and contain other modules too. Sample logs are included for reference. This is a study package, not a standalone build; use the complete repository for execution and patch application. Phase 10 files are absent from the supplied source archive. Proposed extra feature responsibility: parser group membership and queue preservation.
+Assignment follows the specification, not a record of actual authorship.
