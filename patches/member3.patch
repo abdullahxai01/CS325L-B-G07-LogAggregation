@@ -1,17 +1,23 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Muhammad Abdullah <abdullah.akram07003@gmail.com>
-Date: Sat, 12 Dec 2026 19:27:42 +0500
-Subject: [PATCH] xv6: account for CPU ticks and expose getruntime()
+From 7a532e068f24cdb05be2a55aafda1ced6db43108 Mon Sep 17 00:00:00 2001
+From: "Muhammad Abdullah Akram (242788)" <abdullah.akram07003@gmail.com>
+Date: Fri, 18 Dec 2026 06:58:56 +0500
+Subject: [PATCH] Integrate storage module, xv6 runtime and shared pipeline
+ submission
 
-Extracted from xv6/getruntime.patch in Log-Aggregation-Pipeline
-commit c8f0c25cd8beb2847b8648841d7b1e41c0402011.
-The author and date identify the source commit containing the team
-patches. The zero envelope ID denotes an extraction without a
-standalone implementation commit.
-
-Apply at the Log-Aggregation-test root at 92a49f7.
-Paths and the usys.pl mode match the project baseline.
 ---
+ xv6/Makefile           |  1 +
+ xv6/kernel/proc.c      |  1 +
+ xv6/kernel/proc.h      |  1 +
+ xv6/kernel/syscall.c   |  2 ++
+ xv6/kernel/syscall.h   |  1 +
+ xv6/kernel/sysproc.c   | 10 ++++++++++
+ xv6/kernel/trap.c      | 26 +++++++++++++++++++-------
+ xv6/user/testruntime.c | 32 ++++++++++++++++++++++++++++++++
+ xv6/user/user.h        |  1 +
+ xv6/user/usys.pl       |  1 +
+ 10 files changed, 69 insertions(+), 7 deletions(-)
+ create mode 100644 xv6/user/testruntime.c
+
 diff --git a/xv6/Makefile b/xv6/Makefile
 index a26f3db..874f3de 100644
 --- a/xv6/Makefile
@@ -208,3 +214,6 @@ index 4d054e8..b41e152 100644
  entry("uptime");
  entry("sync");
 +entry("getruntime");
+-- 
+2.43.0
+
