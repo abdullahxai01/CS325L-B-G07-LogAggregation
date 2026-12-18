@@ -1,0 +1,7 @@
+PASS A4, in bounds, page 1 graphs 0
+PASS A4, in bounds, page 2 graphs 1
+PASS A4, in bounds, page 3 graphs 0
+PASS A4, in bounds, page 4 graphs 1
+PASS A4, in bounds, page 5 graphs 0
+PASS A4, in bounds, page 6 graphs 0
+PASS reported values, provenance and Markdown links

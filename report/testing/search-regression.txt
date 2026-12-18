@@ -1,0 +1,79 @@
+********* Start testing of DashboardTest *********
+Config: Using QtTest library 6.4.2, Qt 6.4.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 13.2.0), ubuntu 24.04
+QINFO  : DashboardTest::initTestCase() Display "offscreen"
+PASS   : DashboardTest::initTestCase()
+QWARN  : DashboardTest::pipeline() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::pipeline() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::pipeline() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::pipeline() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::pipeline() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::pipeline() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::pipeline() This plugin does not support propagateSizeHints()
+QINFO  : DashboardTest::pipeline() Parser rows 4 archived 3 evicted ID found and escaped message matched "Stored 3     Cache size 1     Evictions 2\nHits 0     Misses 1     Hit rate 0.00%"
+PASS   : DashboardTest::pipeline()
+QWARN  : DashboardTest::archiveKeyboard(completed) This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::archiveKeyboard(completed) This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::archiveKeyboard(completed) This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::archiveKeyboard(completed) This plugin does not support propagateSizeHints()
+QINFO  : DashboardTest::archiveKeyboard(completed) "Completed" focus on opening search QLineEdit(0x6048f73cfac0, name="archiveQuery") query enabled true readOnly false
+QINFO  : DashboardTest::archiveKeyboard(completed) Typed "a-1" found "A-1"
+PASS   : DashboardTest::archiveKeyboard(completed)
+QWARN  : DashboardTest::archiveKeyboard(stopped) This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::archiveKeyboard(stopped) This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::archiveKeyboard(stopped) This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::archiveKeyboard(stopped) This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::archiveKeyboard(stopped) This plugin does not support propagateSizeHints()
+QINFO  : DashboardTest::archiveKeyboard(stopped) "Stopped" focus on opening search QLineEdit(0x6048f74d7580, name="archiveQuery") query enabled true readOnly false
+QINFO  : DashboardTest::archiveKeyboard(stopped) Typed "a-1" found "A-1"
+PASS   : DashboardTest::archiveKeyboard(stopped)
+QWARN  : DashboardTest::transitions() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::transitions() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::transitions() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::transitions() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::transitions() This plugin does not support propagateSizeHints()
+QINFO  : DashboardTest::transitions() Stop from Running archived 3772
+QWARN  : DashboardTest::transitions() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::transitions() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::transitions() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::transitions() This plugin does not support propagateSizeHints()
+QINFO  : DashboardTest::transitions() Stop from Pausing archived 3729
+QWARN  : DashboardTest::transitions() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::transitions() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::transitions() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::transitions() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::transitions() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::transitions() This plugin does not support propagateSizeHints()
+QINFO  : DashboardTest::transitions() Stop from Resuming archived 2675
+PASS   : DashboardTest::transitions()
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QINFO  : DashboardTest::shutdown() "Collector" "PID 180   Worker 187 · running" "Queue  32 / 32"
+QINFO  : DashboardTest::shutdown() "Parser" "PID 181   Worker 183 · running" "Queue  32 / 32"
+QINFO  : DashboardTest::shutdown() "Storage" "PID 182   Worker 186 · running" "Queue  13 / 32"
+QINFO  : DashboardTest::shutdown() SIGUSR2 "Flushed 793 records" SIGUSR1 reload and rollback, timer ticks 12
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QINFO  : DashboardTest::shutdown() Confirmed "PGID 180" "Last live pause   2.086893 ms" "Paused snapshot  0 / 32"
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QINFO  : DashboardTest::shutdown() Stop 10629 8834 1795 pending "0"
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QINFO  : DashboardTest::shutdown() "Collector" "PID 193   Worker 201 · running" "Queue  0 / 32"
+QINFO  : DashboardTest::shutdown() "Parser" "PID 194   Worker 196 · running" "Queue  0 / 32"
+QINFO  : DashboardTest::shutdown() "Storage" "PID 195   Worker 198 · running" "Queue  0 / 32"
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QINFO  : DashboardTest::shutdown() Confirmed "PGID 193" "Last live pause   2.072963 ms" "Paused snapshot  28 / 32"
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QINFO  : DashboardTest::shutdown() Close 2393 0 2393 pending "0"
+PASS   : DashboardTest::shutdown()
+PASS   : DashboardTest::cleanupTestCase()
+Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 4199ms
+********* Finished testing of DashboardTest *********

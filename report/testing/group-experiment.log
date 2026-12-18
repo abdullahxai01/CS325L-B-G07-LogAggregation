@@ -1,0 +1,22 @@
+./build/experiments
+FCFS J1[0,5) J2[5,8) J3[8,9) J4[9,11) waits 0 4 6 7 mean=4.25 simulated ms
+RR J1[0,2) J2[2,4) J3[4,5) J4[5,7) J1[7,9) J2[9,10) J1[10,11) waits 6 6 2 3 mean=4.25 simulated ms
+SJF J1[0,5) J3[5,6) J4[6,8) J2[8,11) waits 0 7 3 4 mean=3.5 simulated ms
+Priority J1[0,5) J4[5,7) J3[7,8) J2[8,11) waits 0 7 5 3 mean=3.75 simulated ms
+FIFO A:miss B:miss C:miss A:hit D:miss A:miss hits=1 evictions=2
+LRU A:miss B:miss C:miss A:hit D:miss A:hit hits=2 evictions=1
+python3 experiments/plot.py
+cp experiments/graphs/*.svg graphs/
+All four graph copies match repository
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread extra-feature/pause.cpp -o build/pause_experiment
+timeout 180 ./build/pause_experiment
+python3 experiments/plot.py
+cp experiments/graphs/*.svg graphs/
+cat experiments/pause_results.csv
+workers,trials,individual_dispatch_ms,group_dispatch_ms,individual_confirmed_ms,group_confirmed_ms
+1,20,0.0336471,0.0320855,0.1057967,0.1033840
+2,20,0.0588318,0.0554370,0.1304879,0.1293446
+4,20,0.1062046,0.0913155,0.1493010,0.1495883
+8,20,0.1423551,0.1271939,0.3117184,0.1899043
+16,20,0.1853305,0.1690913,0.2583416,0.4687410
+32,20,0.4407609,0.4247517,0.8492057,0.5875926

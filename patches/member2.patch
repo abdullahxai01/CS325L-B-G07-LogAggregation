@@ -1,0 +1,209 @@
+diff --git a/xv6/Makefile b/xv6/Makefile
+index f9180f8..cb1c0a5 100644
+--- a/xv6/Makefile
++++ b/xv6/Makefile
+@@ -147,6 +147,7 @@ UPROGS=\
+ 	$U/_grind\
+ 	$U/_wc\
+ 	$U/_zombie\
++	$U/_testpriority\
+ 	$U/_testquantum\
+ 	$U/_testruntime\
+ 	$U/_logstress\
+diff --git a/xv6/kernel/proc.c b/xv6/kernel/proc.c
+index f83ee90..9fbddf3 100644
+--- a/xv6/kernel/proc.c
++++ b/xv6/kernel/proc.c
+@@ -126,6 +126,7 @@ found:
+   p->state = USED;
+   p->runtime = 0;
+   p->quantum = 1;
++  p->priority = 5;
+   p->consumed = 0;
+ 
+   // Allocate a trapframe page.
+@@ -434,6 +435,7 @@ scheduler(void)
+   struct proc *p;
+   struct cpu *c = mycpu();
+ 
++  int next = 0;
+   c->proc = 0;
+   for (;;) {
+     // The most recent process to run may have had interrupts
+@@ -444,32 +446,41 @@ scheduler(void)
+     intr_on();
+     intr_off();
+ 
+-    int found = 0;
+-    for (p = proc; p < &proc[NPROC]; p++) {
++    // Start after this CPU's last winner. Keep the first equal priority.
++    int best = -1;
++    int priority = -1;
++    for (int i = 0; i < NPROC; i++) {
++      int slot = (next + i) % NPROC;
++      p = &proc[slot];
+       acquire(&p->lock);
+-      if (p->state == RUNNABLE) {
+-        // Switch to chosen process.  It is the process's job
+-        // to release its lock and then reacquire it
+-        // before jumping back to us.
+-        p->state = RUNNING;
+-        p->consumed = 0;
+-        c->proc = p;
+-        swtch(&c->context, &p->context);
+-
+-        // Don't re-enable interrupts on release.
+-        mycpu()->intena = 0;
+-
+-        // Process is done running for now.
+-        // It should have changed its p->state before coming back.
+-        c->proc = 0;
+-        found = 1;
++      if (p->state == RUNNABLE && p->priority > priority) {
++        best = slot;
++        priority = p->priority;
+       }
+       release(&p->lock);
+     }
+-    if (found == 0) {
+-      // nothing to run; stop running on this core until an interrupt.
++    if (best < 0) {
+       asm volatile("wfi");
++      continue;
+     }
++
++    // Another CPU may have taken the winner while we scanned.
++    p = &proc[best];
++    acquire(&p->lock);
++    if (p->state != RUNNABLE || p->priority != priority) {
++      release(&p->lock);
++      continue;
++    }
++    next = (best + 1) % NPROC;
++    p->state = RUNNING;
++    p->consumed = 0;
++    c->proc = p;
++    swtch(&c->context, &p->context);
++
++    // Don't re-enable interrupts on release.
++    mycpu()->intena = 0;
++    c->proc = 0;
++    release(&p->lock);
+   }
+ }
+ 
+diff --git a/xv6/kernel/proc.h b/xv6/kernel/proc.h
+index c4489d4..68c2c84 100644
+--- a/xv6/kernel/proc.h
++++ b/xv6/kernel/proc.h
+@@ -87,6 +87,7 @@ struct proc {
+   uint64 runtime;       // CPU timer ticks since allocation
+   int quantum;          // Ticks allowed per dispatch
+   int consumed;         // Ticks used since dispatch
++  int priority;         // 0 (lowest) through 10 (highest)
+   void *chan;           // If non-zero, sleeping on chan
+   int killed;           // If non-zero, have been killed
+   int xstate;           // Exit status to be returned to parent's wait
+diff --git a/xv6/kernel/syscall.c b/xv6/kernel/syscall.c
+index 6c40a3d..3fde31c 100644
+--- a/xv6/kernel/syscall.c
++++ b/xv6/kernel/syscall.c
+@@ -103,6 +103,7 @@ extern uint64 sys_link(void);
+ extern uint64 sys_mkdir(void);
+ extern uint64 sys_close(void);
+ extern uint64 sys_sync(void);
++extern uint64 sys_setlogpriority(void);
+ extern uint64 sys_setlogquantum(void);
+ extern uint64 sys_getruntime(void);
+ 
+@@ -132,6 +133,7 @@ static uint64 (*syscalls[])(void) = {
+   [SYS_mkdir]   = sys_mkdir,
+   [SYS_close]   = sys_close,
+   [SYS_sync]    = sys_sync,
++  [SYS_setlogpriority] = sys_setlogpriority,
+   [SYS_setlogquantum] = sys_setlogquantum,
+   [SYS_getruntime] = sys_getruntime,
+   // clang-format on
+diff --git a/xv6/kernel/syscall.h b/xv6/kernel/syscall.h
+index f557f36..3085b92 100644
+--- a/xv6/kernel/syscall.h
++++ b/xv6/kernel/syscall.h
+@@ -23,3 +23,4 @@
+ #define SYS_sync   22
+ #define SYS_getruntime 23
+ #define SYS_setlogquantum 24
++#define SYS_setlogpriority 25
+diff --git a/xv6/kernel/sysproc.c b/xv6/kernel/sysproc.c
+index 506ebc4..e304151 100644
+--- a/xv6/kernel/sysproc.c
++++ b/xv6/kernel/sysproc.c
+@@ -136,3 +136,18 @@ sys_setlogquantum(void)
+   release(&p->lock);
+   return 0;
+ }
++
++uint64
++sys_setlogpriority(void)
++{
++  int priority;
++  argint(0, &priority);
++  if (priority < 0 || priority > 10)
++    return -1;
++
++  struct proc *p = myproc();
++  acquire(&p->lock);
++  p->priority = priority;
++  release(&p->lock);
++  return 0;
++}
+diff --git a/xv6/user/testpriority.c b/xv6/user/testpriority.c
+new file mode 100644
+index 0000000..7846b4c
+--- /dev/null
++++ b/xv6/user/testpriority.c
+@@ -0,0 +1,24 @@
++#include "kernel/types.h"
++#include "user/user.h"
++#include "schedtest.h"
++
++static int
++configure(int i)
++{
++  return setlogquantum(1) || setlogpriority(i == 0 ? 0 : 10) ||
++         setlogpriority(-1) != -1 || setlogpriority(11) != -1;
++}
++
++int
++main(int argc, char **argv)
++{
++  char events[3 * SAMPLES + 1];
++  printf("A priority 0, B and C priority 10\n");
++  trace(3, configure, events);
++  if (argc == 2 && strcmp(argv[1], "single") == 0 &&
++      strcmp(events, "BCBCBCBCBCBCAAAAAA") &&
++      strcmp(events, "CBCBCBCBCBCBAAAAAA"))
++    fail();
++  printf("testpriority PASS (rejected -1, 11)\n");
++  exit(0);
++}
+diff --git a/xv6/user/user.h b/xv6/user/user.h
+index a7f17c0..7506203 100644
+--- a/xv6/user/user.h
++++ b/xv6/user/user.h
+@@ -25,6 +25,7 @@ char *sys_sbrk(int, int);
+ int pause(int);
+ int uptime(void);
+ int sync(void);
++int setlogpriority(int);
+ int setlogquantum(int);
+ uint64 getruntime(void);
+ 
+diff --git a/xv6/user/usys.pl b/xv6/user/usys.pl
+index dc44eb1..9bf5ce1 100755
+--- a/xv6/user/usys.pl
++++ b/xv6/user/usys.pl
+@@ -45,3 +45,4 @@ entry("uptime");
+ entry("sync");
+ entry("getruntime");
+ entry("setlogquantum");
++entry("setlogpriority");

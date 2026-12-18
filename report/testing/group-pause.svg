@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560">
+<title>Confirmed pause latency — Individual kill vs Group killpg</title>
+<rect width="960" height="560" fill="white"/>
+<g font-family="DejaVu Sans, sans-serif" font-size="15" fill="#233651">
+<text x="40" y="46" font-size="28" font-weight="bold">Confirmed pause latency</text>
+<text x="40" y="77" fill="#50647b">Measured with a monotonic clock. 20 trials per method and worker count. Both use SIGSTOP.</text>
+<text transform="translate(32 309) rotate(-90)" text-anchor="middle">Mean time until all workers stop (ms)</text>
+<text x="468" y="535" text-anchor="middle">Number of workers</text>
+<path d="M108 464.0H828" stroke="#dae3ec"/>
+<text x="94" y="469.0" text-anchor="end">0.000</text>
+<path d="M108 402.0H828" stroke="#dae3ec"/>
+<text x="94" y="407.0" text-anchor="end">0.195</text>
+<path d="M108 340.0H828" stroke="#dae3ec"/>
+<text x="94" y="345.0" text-anchor="end">0.391</text>
+<path d="M108 278.0H828" stroke="#dae3ec"/>
+<text x="94" y="283.0" text-anchor="end">0.586</text>
+<path d="M108 215.99999999999997H828" stroke="#dae3ec"/>
+<text x="94" y="220.99999999999997" text-anchor="end">0.781</text>
+<path d="M108 154.0H828" stroke="#dae3ec"/>
+<text x="94" y="159.0" text-anchor="end">0.977</text>
+<text x="108.00" y="493" text-anchor="middle">1</text>
+<text x="131.23" y="493" text-anchor="middle">2</text>
+<text x="177.68" y="493" text-anchor="middle">4</text>
+<text x="270.58" y="493" text-anchor="middle">8</text>
+<text x="456.39" y="493" text-anchor="middle">16</text>
+<text x="828.00" y="493" text-anchor="middle">32</text>
+<path d="M108 114h42" stroke="#065fa3" stroke-width="3" />
+<text x="161" y="119">Individual kill</text>
+<polyline points="108.00,430.42 131.23,422.58 177.68,416.61 270.58,365.05 456.39,381.99 828.00,194.43" stroke="#065fa3" fill="none" stroke-width="3" />
+<circle cx="108.00" cy="430.42" r="6" stroke="#065fa3" stroke-width="3" fill="white"/>
+<circle cx="131.23" cy="422.58" r="6" stroke="#065fa3" stroke-width="3" fill="white"/>
+<circle cx="177.68" cy="416.61" r="6" stroke="#065fa3" stroke-width="3" fill="white"/>
+<circle cx="270.58" cy="365.05" r="6" stroke="#065fa3" stroke-width="3" fill="white"/>
+<circle cx="456.39" cy="381.99" r="6" stroke="#065fa3" stroke-width="3" fill="white"/>
+<circle cx="828.00" cy="194.43" r="6" stroke="#065fa3" stroke-width="3" fill="white"/>
+<circle cx="129.00" cy="114.00" r="6" stroke="#065fa3" stroke-width="3" fill="white"/>
+<text x="844" y="186.43" fill="#065fa3" font-weight="bold">0.8492 ms</text>
+<path d="M343 114h42" stroke="#bd480c" stroke-width="3" stroke-dasharray="9 5"/>
+<text x="396" y="119">Group killpg</text>
+<polyline points="108.00,431.18 131.23,422.94 177.68,416.52 270.58,403.72 456.39,315.21 828.00,277.48" stroke="#bd480c" fill="none" stroke-width="3" stroke-dasharray="9 5"/>
+<rect x="104.00" y="427.18" width="8" height="8" fill="#bd480c"/>
+<rect x="127.23" y="418.94" width="8" height="8" fill="#bd480c"/>
+<rect x="173.68" y="412.52" width="8" height="8" fill="#bd480c"/>
+<rect x="266.58" y="399.72" width="8" height="8" fill="#bd480c"/>
+<rect x="452.39" y="311.21" width="8" height="8" fill="#bd480c"/>
+<rect x="824.00" y="273.48" width="8" height="8" fill="#bd480c"/>
+<rect x="360.00" y="110.00" width="8" height="8" fill="#bd480c"/>
+<text x="844" y="293.48" fill="#bd480c" font-weight="bold">0.5876 ms</text>
+</g></svg>

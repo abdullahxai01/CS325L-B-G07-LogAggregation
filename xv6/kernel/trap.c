@@ -16,6 +16,20 @@ void kernelvec();
 
 extern int devintr();
 
+// Called once per local timer interrupt, with interrupts disabled.
+static void
+processtick(void)
+{
+  struct proc *p = myproc();
+  if (p == 0)
+    return;
+
+  acquire(&p->lock);
+  p->runtime++;
+  release(&p->lock);
+  yield();
+}
+
 void
 trapinit(void)
 {
@@ -78,12 +92,11 @@ usertrap(void)
     setkilled(p);
   }
 
+  if (which_dev == 2)
+    processtick();
+
   if (killed(p))
     kexit(-1);
-
-  // give up the CPU if this is a timer interrupt.
-  if (which_dev == 2)
-    yield();
 
   prepare_return();
 
@@ -153,9 +166,8 @@ kerneltrap()
     panic("kerneltrap");
   }
 
-  // give up the CPU if this is a timer interrupt.
-  if (which_dev == 2 && myproc() != 0)
-    yield();
+  if (which_dev == 2)
+    processtick();
 
   // the yield() may have caused some traps to occur,
   // so restore trap registers for use by kernelvec.S's sepc instruction.

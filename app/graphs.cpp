@@ -42,8 +42,8 @@ static QImage graph(const QString& file)
 
 void Dashboard::graphsRefresh()
 {
-    for (int i=0; i<3; ++i) {
-        auto id = names[i].toLower();
+    for (int i=0; i<4; ++i) {
+        auto id = i==3 ? QString("pause") : names[i].toLower();
         QFile csv("experiments/" + id + "_results.csv");
         auto image = graph("experiments/graphs/" + id + ".svg");
         if (!csv.open(QFile::ReadOnly) || image.isNull()) {

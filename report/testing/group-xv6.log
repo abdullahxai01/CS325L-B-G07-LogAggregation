@@ -1,0 +1,80 @@
+++ dirname tests/verify_combined.sh
++ cd tests/..
+++ mktemp -d
++ work=/tmp/tmp.IexiTVmnc4
++ trap 'rm -rf "$work"' EXIT
++ mkdir /tmp/tmp.IexiTVmnc4/team /tmp/tmp.IexiTVmnc4/up
++ git archive 92a49f7 xv6
++ tar -xC /tmp/tmp.IexiTVmnc4/team
++ [[ -n ../xv6-riscv ]]
++ git -C ../xv6-riscv archive fa2ddcb7ca87a77af579380a6eafd5aff163b44f
++ tar -xC /tmp/tmp.IexiTVmnc4/up
++ diff -qr /tmp/tmp.IexiTVmnc4/up /tmp/tmp.IexiTVmnc4/team/xv6 -x BASELINE.txt -x README.md -x TEST_RESULTS.txt -x '*.patch'
++ sha256sum patches/combined.patch patches/member1.patch patches/member2.patch patches/member3.patch
+4d83ac2a7d5e9e9750eec403492a8f9aee9e7c37d37eccff5b9476060e762cf3  patches/combined.patch
+3fa1cc3daed0cde064a7b2036357eae34d548e3bd813882685593403a395dd2d  patches/member1.patch
+3bf90dd766268c86963126d345f87478a9997764f58e83a2f86d6b9bdc4bf37c  patches/member2.patch
+0c452b32fe22730c25b23030e303680222726536d63ee8eaf85fdcc289c4788e  patches/member3.patch
++ for i in 3 1 2
++ git -C /tmp/tmp.IexiTVmnc4/team apply --check /home/abdullahx01/Log-Aggregation-test/patches/member3.patch
++ git -C /tmp/tmp.IexiTVmnc4/team apply /home/abdullahx01/Log-Aggregation-test/patches/member3.patch
++ for i in 3 1 2
++ git -C /tmp/tmp.IexiTVmnc4/team apply --check /home/abdullahx01/Log-Aggregation-test/patches/member1.patch
+warning: xv6/user/usys.pl has type 100644, expected 100755
++ git -C /tmp/tmp.IexiTVmnc4/team apply /home/abdullahx01/Log-Aggregation-test/patches/member1.patch
+warning: xv6/user/usys.pl has type 100644, expected 100755
++ for i in 3 1 2
++ git -C /tmp/tmp.IexiTVmnc4/team apply --check /home/abdullahx01/Log-Aggregation-test/patches/member2.patch
+warning: xv6/user/usys.pl has type 100644, expected 100755
++ git -C /tmp/tmp.IexiTVmnc4/team apply /home/abdullahx01/Log-Aggregation-test/patches/member2.patch
+warning: xv6/user/usys.pl has type 100644, expected 100755
++ git -C /tmp/tmp.IexiTVmnc4/up apply --check /home/abdullahx01/Log-Aggregation-test/patches/combined.patch
++ git -C /tmp/tmp.IexiTVmnc4/up apply /home/abdullahx01/Log-Aggregation-test/patches/combined.patch
++ diff -qr /tmp/tmp.IexiTVmnc4/up /tmp/tmp.IexiTVmnc4/team/xv6 -x BASELINE.txt -x README.md -x TEST_RESULTS.txt -x '*.patch'
++ cd /tmp/tmp.IexiTVmnc4/up
++ make -s -j4 kernel/kernel fs.img
+riscv64-linux-gnu-ld: warning: kernel/kernel has a LOAD segment with RWX permissions
+riscv64-linux-gnu-ld: warning: user/_forktest has a LOAD segment with RWX permissions
+nmeta 47 (boot, super, log blocks 31, inode blocks 13, bitmap blocks 1) blocks 1953 total 2000
+balloc: first 1086 blocks have been allocated
+balloc: write bitmap block at sector 46
++ python3 -u -
+CPUS=1
+
+xv6 kernel is booting
+
+init: starting sh
+$ testquantum single
+A default, B quantum 3
+tick trace ABBBABBBAAAA
+testquantum PASS (rejected -1, 0, 101)
+$ testpriority single
+A priority 0, B and C priority 10
+tick trace BCBCBCBCBCBCAAAAAA
+testpriority PASS (rejected -1, 11)
+$ testruntime
+CPU ticks before=4 busy=9 after pause(5)=9
+child initial=1
+testruntime PASS
+$ QEMU: Terminated
+CPUS=3
+
+xv6 kernel is booting
+
+hart 2 starting
+hart 1 starting
+init: starting sh
+$ testquantum
+A default, B quantum 3
+tick trace ABABABABABAB
+testquantum PASS (rejected -1, 0, 101)
+$ testpriority
+A priority 0, B and C priority 10
+tick trace BCABCABCABCABCABCA
+testpriority PASS (rejected -1, 11)
+$ testruntime
+CPU ticks before=0 busy=4 after pause(5)=4
+child initial=0
+testruntime PASS
+$ QEMU: Terminated
++ rm -rf /tmp/tmp.IexiTVmnc4

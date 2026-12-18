@@ -1,3 +1,4 @@
+#include "pause.h"
 #include "queue.h"
 #include <algorithm>
 #include <mutex>
@@ -31,6 +32,7 @@ void RecordQueue::push(std::string line)
         data[state.inserted % capacity].swap(line);
         ++state.inserted;
         ++state.queued;
+        pipeline::snapshot(state.queued);
         state.peak = std::max(state.peak, state.queued);
     } catch (...) {
         slots.post();
@@ -44,6 +46,7 @@ void RecordQueue::push(std::string line)
             Lock lock(mutex);
             --state.inserted;
             --state.queued;
+            pipeline::snapshot(state.queued);
         }
         slots.post();
         throw;
@@ -69,6 +72,7 @@ bool RecordQueue::pop(std::string& line, const std::function<void()>& service)
             data[state.removed % capacity].swap(line);
             ++state.removed;
             --state.queued;
+            pipeline::snapshot(state.queued);
         }
     } catch (...) {
         records.post();
@@ -86,6 +90,7 @@ bool RecordQueue::pop(std::string& line, const std::function<void()>& service)
             Lock lock(mutex);
             --state.removed;
             ++state.queued;
+            pipeline::snapshot(state.queued);
             data[state.removed % capacity].swap(line);
         }
         records.post();

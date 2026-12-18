@@ -1,3 +1,4 @@
+#include "../common/pause.h"
 #include "../common/process.h"
 #include "../common/options.h"
 #include <ctime>
@@ -34,7 +35,7 @@ static int collect(bool pipeline)
     // Both sources arrive at logical tick zero. One complete record costs one
     // tick. The unread file and reader buffer hold the remaining service.
     struct StopInput {};
-    auto stop = [] { if (signals::stopping) throw StopInput{}; };
+    auto stop = [] { if (signals::stopping || (pipeline::shared && pipeline::shared->shutdown)) throw StopInput{}; };
     size_t accepted = 0;
     try {
         while (!ready.empty()) {

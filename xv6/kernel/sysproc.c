@@ -110,3 +110,13 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+uint64
+sys_getruntime(void)
+{
+  struct proc *p = myproc();
+  acquire(&p->lock);
+  uint64 runtime = p->runtime;
+  release(&p->lock);
+  return runtime;
+}

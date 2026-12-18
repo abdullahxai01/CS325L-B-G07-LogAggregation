@@ -1,0 +1,1 @@
+The clean sequential M1–M7 and extra suite recorded 74 PASS lines including repeats and setup. All seven offscreen Qt checks passed, including Stop and keyboard archive search. Pause/Resume preserved 60,000 ordered unique records with zero pending. The CLI sample stored four. The qmake dashboard opened and closed offscreen.

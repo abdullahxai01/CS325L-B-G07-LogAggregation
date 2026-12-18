@@ -1,3 +1,4 @@
+#include "pause.h"
 #include "ipc.h"
 #include "signals.h"
 #include <algorithm>
@@ -69,7 +70,7 @@ void nonblocking(int fd)
     if (flags < 0 || fcntl(fd, F_SETFL, flags | O_NONBLOCK) < 0) fail("fcntl");
 }
 
-using Clock = std::chrono::steady_clock;
+using Clock = pipeline::ActiveClock;
 static constexpr auto timeout = std::chrono::seconds(5);
 
 // POLLHUP may accompany the last bytes. Always read them before deciding EOF.

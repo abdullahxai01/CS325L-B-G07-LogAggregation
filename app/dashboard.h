@@ -26,9 +26,11 @@ private:
     friend class DashboardTest;
     QTabWidget *tabs = new QTabWidget;
     QPushButton *start = new QPushButton("Start Pipeline"), *stop = new QPushButton("Stop Pipeline");
+    QPushButton *pauseRun = new QPushButton("Pause"), *resumeRun = new QPushButton("Resume");
+    QLabel *groupId = new QLabel("PGID —"), *latency = new QLabel("Last pause —");
     QLabel *state = new QLabel("Stopped"), *notice = new QLabel;
     QStringList names{"Collector","Parser","Storage"};
-    QLabel *metrics[4], *queues[3], *processes[3], *graphs[3];
+    QLabel *metrics[4], *queues[3], *processes[3], *graphs[4];
     QComboBox *policies[3];
     QSpinBox *quantum = new QSpinBox, *capacity = new QSpinBox;
     QListWidget *sources = new QListWidget;

@@ -1,3 +1,4 @@
+#include "pause.h"
 #include "threads.h"
 #include "dashboard.h"
 #include "signals.h"
@@ -14,7 +15,7 @@
 
 namespace {
 using namespace std::chrono_literals;
-using Clock = std::chrono::steady_clock;
+using Clock = pipeline::ActiveClock;
 constexpr size_t stack_size = 1024 * 1024;
 
 void checked(int rc, const char* operation)

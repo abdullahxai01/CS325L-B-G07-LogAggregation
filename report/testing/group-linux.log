@@ -1,0 +1,85 @@
+rm -f -r build/gui
+rm -f build/group_test build/pause_experiment build/collector build/parser build/storage build/collector_worker build/parser_worker build/storage_worker build/process.o build/ipc.o build/signals.o build/threads.o build/queue.o build/sync.o build/scheduling.o build/ipc_test build/launcher build/flush_failure build/thread_injection build/sync_test build/sync_injection build/experiments build/algorithms_test
+Foundation check passed.
+mkdir -p build
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread -c common/process.cpp -o build/process.o
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread -c common/ipc.cpp -o build/ipc.o
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread -c common/signals.cpp -o build/signals.o
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread -c common/threads.cpp -o build/threads.o
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread -c common/queue.cpp -o build/queue.o
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread -c common/sync.cpp -o build/sync.o
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread -c common/scheduling.cpp -o build/scheduling.o
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread launcher.cpp build/signals.o -o build/launcher
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread tests/ipc_test.cpp build/ipc.o build/signals.o -Wl,--wrap=read,--wrap=write -o build/ipc_test
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread tests/group_test.cpp build/signals.o -Wl,--wrap=killpg -o build/group_test
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread extra-feature/pause.cpp -o build/pause_experiment
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread module1-zohaib/collector.cpp build/process.o build/ipc.o build/signals.o build/threads.o build/queue.o build/sync.o build/scheduling.o -o build/collector
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread module2-yasir/parser.cpp build/process.o build/ipc.o build/signals.o build/threads.o build/queue.o build/sync.o build/scheduling.o -o build/parser
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread module3-242788/storage.cpp build/process.o build/ipc.o build/signals.o build/threads.o build/queue.o build/sync.o build/scheduling.o -o build/storage
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread module1-zohaib/collector_worker.cpp build/process.o build/ipc.o build/signals.o build/threads.o build/queue.o build/sync.o build/scheduling.o -o build/collector_worker
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread module2-yasir/parser_worker.cpp build/process.o build/ipc.o build/signals.o build/threads.o build/queue.o build/sync.o build/scheduling.o -o build/parser_worker
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread module3-242788/storage_worker.cpp build/process.o build/ipc.o build/signals.o build/threads.o build/queue.o build/sync.o build/scheduling.o -o build/storage_worker
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread module3-242788/storage.cpp tests/flush_failure.cpp build/process.o build/ipc.o build/signals.o build/threads.o build/queue.o build/sync.o build/scheduling.o -Wl,--wrap=fsync -o build/flush_failure
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread module1-zohaib/collector.cpp tests/thread_injection.cpp build/process.o build/ipc.o build/signals.o build/threads.o build/queue.o build/sync.o build/scheduling.o -Wl,--wrap=pthread_create,--wrap=write -o build/thread_injection
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread tests/sync_test.cpp build/queue.o build/sync.o build/scheduling.o -Wl,--wrap=sem_post -o build/sync_test
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread module1-zohaib/collector.cpp tests/sync_injection.cpp build/process.o build/ipc.o build/signals.o build/threads.o build/queue.o build/sync.o build/scheduling.o -Wl,--wrap=pthread_mutex_init -Wl,--wrap=pthread_mutex_destroy -Wl,--wrap=sem_init -Wl,--wrap=sem_destroy -Wl,--wrap=sem_wait -Wl,--wrap=sem_timedwait -Wl,--wrap=write -Wl,--wrap=kill -o build/sync_injection
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread tests/algorithms_test.cpp build/scheduling.o build/sync.o -o build/algorithms_test
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread experiments/run.cpp build/scheduling.o build/sync.o -o build/experiments
+cc1plus: fatal error: collector/collector.cpp: No such file or directory
+compilation terminated.
+cmake -S app -B build/gui -DCMAKE_BUILD_TYPE=Release
+-- The CXX compiler identification is GNU 13.3.0
+make: *** [Makefile:58: test-m1] Error 1
+make: *** Waiting for unfinished jobs....
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE  
+-- Performing Test HAVE_STDATOMIC
+-- Performing Test HAVE_STDATOMIC - Success
+-- Found WrapAtomic: TRUE  
+-- Found OpenGL: /usr/lib/x86_64-linux-gnu/libOpenGL.so   
+-- Found WrapOpenGL: TRUE  
+-- Could NOT find XKB (missing: XKB_LIBRARY XKB_INCLUDE_DIR) (Required is at least version "0.5.0")
+-- Found WrapVulkanHeaders: /usr/include  
+-- Qt SVG unavailable, using system librsvg
+-- Configuring done (52.0s)
+-- Generating done (0.5s)
+-- Build files have been written to: /tmp/tmp.b5p6seofBJ/build/gui
+cmake --build build/gui
+gmake[1]: Entering directory '/tmp/tmp.b5p6seofBJ/build/gui'
+gmake[2]: Entering directory '/tmp/tmp.b5p6seofBJ/build/gui'
+gmake[3]: Entering directory '/tmp/tmp.b5p6seofBJ/build/gui'
+gmake[3]: Leaving directory '/tmp/tmp.b5p6seofBJ/build/gui'
+gmake[3]: Entering directory '/tmp/tmp.b5p6seofBJ/build/gui'
+[  7%] Building CXX object CMakeFiles/panel.dir/dashboard.cpp.o
+[ 15%] Building CXX object CMakeFiles/panel.dir/pipeline.cpp.o
+[ 23%] Building CXX object CMakeFiles/panel.dir/graphs.cpp.o
+[ 30%] Building CXX object CMakeFiles/panel.dir/tmp/tmp.b5p6seofBJ/common/ipc.cpp.o
+[ 38%] Building CXX object CMakeFiles/panel.dir/tmp/tmp.b5p6seofBJ/common/signals.cpp.o
+/tmp/tmp.b5p6seofBJ/app/graphs.cpp:56:1: fatal error: opening dependency file CMakeFiles/panel.dir/graphs.cpp.o.d: No such file or directory
+   56 | }
+      | ^
+compilation terminated.
+gmake[3]: *** [CMakeFiles/panel.dir/build.make:104: CMakeFiles/panel.dir/graphs.cpp.o] Error 1
+gmake[3]: *** Waiting for unfinished jobs....
+/tmp/tmp.b5p6seofBJ/app/pipeline.cpp:302:1: fatal error: opening dependency file CMakeFiles/panel.dir/pipeline.cpp.o.d: No such file or directory
+  302 | }
+      | ^
+compilation terminated.
+gmake[3]: *** [CMakeFiles/panel.dir/build.make:90: CMakeFiles/panel.dir/pipeline.cpp.o] Error 1
+/tmp/tmp.b5p6seofBJ/app/dashboard.cpp:338:1: fatal error: opening dependency file CMakeFiles/panel.dir/dashboard.cpp.o.d: No such file or directory
+  338 | }
+      | ^
+compilation terminated.
+gmake[3]: *** [CMakeFiles/panel.dir/build.make:76: CMakeFiles/panel.dir/dashboard.cpp.o] Error 1
+gmake[3]: Leaving directory '/tmp/tmp.b5p6seofBJ/build/gui'
+gmake[2]: *** [CMakeFiles/Makefile2:89: CMakeFiles/panel.dir/all] Error 2
+gmake[2]: Leaving directory '/tmp/tmp.b5p6seofBJ/build/gui'
+gmake[1]: *** [Makefile:91: all] Error 2
+gmake[1]: Leaving directory '/tmp/tmp.b5p6seofBJ/build/gui'
+make: *** [Makefile:125: gui] Error 2

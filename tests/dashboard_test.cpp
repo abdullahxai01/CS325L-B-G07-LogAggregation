@@ -1,5 +1,6 @@
-#include "../gui/dashboard.h"
+#include "../app/dashboard.h"
 #include <QTest>
+#include <QTabBar>
 #include <QTemporaryDir>
 #include <QDir>
 #include <QFile>
@@ -30,7 +31,7 @@ private slots:
     void pipeline() {
         Dashboard w;
         w.show();
-        QCOMPARE(w.tabs->count(),3);
+        QCOMPARE(w.tabs->count(),4);
         for (auto graph : w.graphs) {
             QVERIFY(!graph->pixmap().isNull());
             QVERIFY(graph->toolTip().contains(','));
@@ -38,7 +39,7 @@ private slots:
         QCOMPARE(w.sources->count(),2);
         w.start->click();
         QTRY_VERIFY(!w.active);
-        QVERIFY2(w.state->text()=="Stopped",qPrintable(w.notice->text()));
+        QVERIFY2(w.state->text()=="Completed",qPrintable(w.notice->text()));
         QCOMPARE(w.stored,4);
         QCOMPARE(w.parsed->rowCount(),4);
         w.sources->selectAll();
@@ -72,7 +73,7 @@ private slots:
         QCOMPARE(env.value("B7_PARSER"),"priority");
         QCOMPARE(env.value("B7_CACHE"),"lru");
         QTRY_VERIFY(!w.active);
-        QCOMPARE(w.state->text(),"Stopped");
+        QCOMPARE(w.state->text(),"Completed");
         QCOMPARE(w.collected,4);
         QCOMPARE(w.filtered,1);
         QCOMPARE(w.stored,3);
@@ -99,6 +100,85 @@ private slots:
                 QTest::qWait(200);
                 QVERIFY(w.grab().save(root+"/build/"+w.names[i]+".png"));
             }
+        }
+    }
+
+    void archiveKeyboard_data() {
+        QTest::addColumn<bool>("manual");
+        QTest::newRow("completed") << false;
+        QTest::newRow("stopped") << true;
+    }
+
+    void archiveKeyboard() {
+        QFETCH(bool,manual);
+        Dashboard w;
+        w.show();
+        QVERIFY(QTest::qWaitForWindowActive(&w));
+        if (manual) {
+            write("keyboard.log",QByteArray("INFO keyboard probe\n").repeated(100000));
+            w.sources->clear();
+            w.addFiles({"keyboard.log","samples/b.log"});
+        }
+        QTest::mouseClick(w.start,Qt::LeftButton);
+        if (manual) {
+            QTRY_VERIFY(w.active && w.stored>0);
+            QTest::mouseClick(w.stop,Qt::LeftButton);
+        }
+        QTRY_VERIFY_WITH_TIMEOUT(!w.active,8000);
+        QCOMPARE(w.state->text(),manual ? "Stopped" : "Completed");
+
+        auto selectTab = [](QTabWidget* tabs,int index) {
+            auto bar=tabs->tabBar();
+            QTest::mouseClick(bar,Qt::LeftButton,Qt::NoModifier,bar->tabRect(index).center());
+        };
+        selectTab(w.tabs,2);
+        auto history=w.tabs->currentWidget()->findChild<QTabWidget*>();
+        QVERIFY(history);
+        selectTab(history,1);
+        QVERIFY(w.query->isVisible());
+        QVERIFY(w.query->isEnabled());
+        QVERIFY(!w.query->isReadOnly());
+        QVERIFY(w.archive->isReadOnly());
+        qInfo() << w.state->text() << "focus on opening search" << QApplication::focusWidget()
+                << "query enabled" << w.query->isEnabled() << "readOnly" << w.query->isReadOnly();
+        QTRY_VERIFY(w.query->hasFocus());
+        selectTab(w.tabs,0);
+        selectTab(w.tabs,2);
+        QTRY_VERIFY(w.query->hasFocus());
+        QTest::keyClicks(QApplication::focusWidget(),"a-1");
+        QCOMPARE(w.query->text(),"a-1");
+        QTest::keyClick(w.windowHandle(),Qt::Key_Return);
+        QTRY_VERIFY(w.matches->rowCount()>0);
+        QCOMPARE(w.matches->item(0,0)->text(),"A-1");
+        qInfo() << "Typed" << w.query->text() << "found" << w.matches->item(0,0)->text();
+    }
+
+    void transitions() {
+        QByteArray data;
+        for (int i=0;i<100000;++i) data+="INFO transition\n";
+        write("transition",data);
+        Dashboard w;
+        w.show();
+        w.sources->clear();
+        w.addFiles({"transition","samples/b.log"});
+        w.tabs->setCurrentIndex(2);
+        w.tabs->currentWidget()->findChild<QTabWidget*>()->setCurrentIndex(1);
+        for (auto phase : {"Running","Pausing","Resuming"}) {
+            w.start->click();
+            QTRY_VERIFY(w.pauseRun->isEnabled() && w.stored>0);
+            if (QString(phase)!="Running") w.pauseRun->click();
+            if (QString(phase)=="Resuming") {
+                QTRY_COMPARE(w.state->text(),"Paused");
+                w.resumeRun->click();
+            }
+            QCOMPARE(w.state->text(),QString(phase));
+            QTest::mouseClick(w.stop,Qt::LeftButton);
+            QCOMPARE(w.state->text(),"Stopping");
+            QTRY_VERIFY_WITH_TIMEOUT(!w.active,8000);
+            QCOMPARE(w.state->text(),"Stopped");
+            QCOMPARE(w.collected,w.stored);
+            QTRY_VERIFY(w.query->hasFocus());
+            qInfo() << "Stop from" << phase << "archived" << w.stored;
         }
     }
 
@@ -141,6 +221,25 @@ private slots:
                 QTRY_VERIFY(w.reloadStatus->text().startsWith("Failed"));
                 QTRY_VERIFY(w.filtered>old && beats-before>=10);
                 qInfo() << "SIGUSR2" << w.flushStatus->text() << "SIGUSR1 reload and rollback, timer ticks" << beats-before;
+            }
+            QVERIFY(w.pauseRun->isEnabled());
+            w.pauseRun->click();
+            QTRY_COMPARE(w.state->text(),"Paused");
+            QVERIFY(!w.pauseRun->isEnabled() && w.resumeRun->isEnabled());
+            QVERIFY(!w.flush->isEnabled() && !w.apply->isEnabled());
+            QVERIFY(w.groupId->text().section(' ',1).toInt()>1);
+            QVERIFY(w.latency->text().endsWith(" ms"));
+            int ticks=beats;
+            auto snapshot=w.queues[0]->text();
+            QTRY_VERIFY(beats-ticks>=10);
+            QCOMPARE(w.queues[0]->text(),snapshot);
+            QVERIFY(snapshot.startsWith("Paused snapshot"));
+            qInfo() << "Confirmed" << w.groupId->text() << w.latency->text() << snapshot;
+            if (!pass) {
+                w.resumeRun->click();
+                QTRY_COMPARE(w.state->text(),"Running");
+                w.pauseRun->click();
+                QTRY_COMPARE(w.state->text(),"Paused");
                 w.stop->click();
             } else w.close();
             QTRY_VERIFY_WITH_TIMEOUT(!w.active,8000);

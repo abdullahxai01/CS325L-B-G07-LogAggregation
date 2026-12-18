@@ -1,0 +1,25 @@
+Isolated xv6 baseline 92a49f7bc7576780c56dccbafa7e8f2921218d74
+1e15a8eec7b1d95230221895bb9686732daca5b77248c79b163b7ac15bd1a96c  /home/abdullahx01/Log-Aggregation-test/xv6/getruntime.patch
+warning: user/usys.pl has type 100644, expected 100755
+warning: user/usys.pl has type 100644, expected 100755
+Matches applied source Makefile
+Matches applied source kernel/proc.c
+Matches applied source kernel/proc.h
+Matches applied source kernel/syscall.c
+Matches applied source kernel/syscall.h
+Matches applied source kernel/sysproc.c
+Matches applied source kernel/trap.c
+Matches applied source user/testruntime.c
+Matches applied source user/user.h
+Matches applied source user/usys.pl
+riscv64-linux-gnu-ld: warning: kernel/kernel has a LOAD segment with RWX permissions
+riscv64-linux-gnu-ld: warning: user/_forktest has a LOAD segment with RWX permissions
+nmeta 47 (boot, super, log blocks 31, inode blocks 13, bitmap blocks 1) blocks 1953 total 2000
+balloc: first 993 blocks have been allocated
+balloc: write bitmap block at sector 46
+CPUS=1
+
+xv6 kernel is booting
+
+QEMU: Terminated
+

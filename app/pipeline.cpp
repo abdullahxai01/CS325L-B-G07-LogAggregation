@@ -12,6 +12,12 @@
 void Dashboard::controls()
 {
     start->setEnabled(!active && !watcher.isRunning());
+    bool running=active && !stopping && state->text()=="Running";
+    bool allLive=ready;
+    for (auto label: processes) allLive &= label->property("live").toBool();
+    pauseRun->setEnabled(running && allLive);
+    resumeRun->setEnabled(active && !stopping && state->text()=="Paused");
+    for (auto box: checks) box->setEnabled(!active || running);
     stop->setEnabled(active && !stopping);
     for (auto box : policies) box->setEnabled(!active);
     capacity->setEnabled(!active);
@@ -19,9 +25,9 @@ void Dashboard::controls()
     add->setEnabled(!active && sources->count()<2);
     remove->setEnabled(!active && sources->count()>0);
     search->setEnabled(!archive->text().isEmpty() && !watcher.isRunning());
-    apply->setEnabled(active && !stopping && processes[1]->property("live").toBool() &&
+    apply->setEnabled(running && processes[1]->property("live").toBool() &&
                       reloadStatus->text()!="Requested");
-    flush->setEnabled(active && !stopping && processes[2]->property("live").toBool() &&
+    flush->setEnabled(running && processes[2]->property("live").toBool() &&
                       flushStatus->text()!="Requested");
 }
 
@@ -101,6 +107,8 @@ void Dashboard::launch()
     errors.clear();
     notice->setToolTip({});
     updateCounts();
+    groupId->setText("PGID —");
+    latency->setText("Last pause —");
     state->setText("Starting");
     notice->setText("Source and algorithm settings are locked until this run finishes.");
     controls();
@@ -147,17 +155,21 @@ void Dashboard::finish(bool ok)
     ::close(previewFd);
     previewFd=-1;
     QFile::remove(directory+"/dashboard.pipe");
-    active=stopping=false;
+    active=false;
     for (auto label : processes) {
         label->setProperty("live",false);
         label->setText(label->text().section(" · ",0,0)+" · exited");
     }
     for (auto label : {reloadStatus,flushStatus})
         if (label->text()=="Requested") label->setText("No acknowledgement");
-    state->setText(ok ? "Stopped" : "Error");
+    state->setText(ok ? (stopping ? "Stopped" : "Completed") : "Error");
     if (ok) notice->setText("Run complete   ·   Source and algorithm settings unlocked. Archive available in Alerting and Storage.");
     else metrics[3]->setText("Unconfirmed");
     controls();
+    // Stop disables the focused button. Restore typing if search was already open.
+    if (ok && !closing && query->isVisible() && !severity->hasFocus() &&
+        !matches->hasFocus() && !archive->hasFocus())
+        query->setFocus(Qt::OtherFocusReason);
     if (closing) QTimer::singleShot(0,this,&QWidget::close);
 }
 
@@ -223,8 +235,30 @@ void Dashboard::message(const QByteArray& bytes, bool reliable)
     auto line=QString::fromUtf8(bytes);
     auto parts=line.split(' ');
     int module=names.indexOf(parts[0]);
-    if (line=="ready") {
+    if (parts[0]=="group" && parts.size()==2) {
+        groupId->setText("PGID "+parts[1]);
+    } else if (parts[0]=="paused" && parts.size()==6 && !stopping) {
+        receive(); // Drain older samples before installing the stopped snapshots.
+        renderRows();
+        state->setText("Paused");
+        latency->setText("Last live pause   "+parts[2]+" ms");
+        for (int i=0; i<3; ++i) {
+            processes[i]->setText(processes[i]->text().section(" · ",0,0)+" · stopped");
+            queues[i]->setText("Paused snapshot  "+parts[3+i]+" / 32");
+        }
+        controls();
+    } else if ((parts[0]=="resumed" || line=="pause unavailable") && !stopping) {
+        if (line=="pause unavailable") notice->setText("Pause unavailable. Check worker status.");
+        state->setText("Running");
+        for (int i=0;i<3;++i) {
+            if (processes[i]->property("live").toBool())
+                processes[i]->setText(processes[i]->text().section(" · ",0,0)+" · running");
+            if (queues[i]->text().startsWith("Paused")) queues[i]->setText("Queue  —");
+        }
+        controls();
+    } else if (line=="ready") {
         ready=true;
+        controls();
         if (stopping) requestStop();
     } else if (module>=0 && parts.size()==7 && parts[1]=="parent") {
         processes[module]->setText("PID "+parts[3].chopped(1)+"   Worker "+parts[6]+" · running");

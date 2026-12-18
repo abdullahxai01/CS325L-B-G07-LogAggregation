@@ -1,0 +1,246 @@
+diff --git a/xv6/Makefile b/xv6/Makefile
+index 874f3de..f9180f8 100644
+--- a/xv6/Makefile
++++ b/xv6/Makefile
+@@ -147,6 +147,7 @@ UPROGS=\
+ 	$U/_grind\
+ 	$U/_wc\
+ 	$U/_zombie\
++	$U/_testquantum\
+ 	$U/_testruntime\
+ 	$U/_logstress\
+ 	$U/_forphan\
+diff --git a/xv6/kernel/proc.c b/xv6/kernel/proc.c
+index 41c0e82..f83ee90 100644
+--- a/xv6/kernel/proc.c
++++ b/xv6/kernel/proc.c
+@@ -125,6 +125,8 @@ found:
+   p->pid = allocpid();
+   p->state = USED;
+   p->runtime = 0;
++  p->quantum = 1;
++  p->consumed = 0;
+ 
+   // Allocate a trapframe page.
+   if ((p->trapframe = (struct trapframe *)kalloc()) == 0) {
+@@ -450,6 +452,7 @@ scheduler(void)
+         // to release its lock and then reacquire it
+         // before jumping back to us.
+         p->state = RUNNING;
++        p->consumed = 0;
+         c->proc = p;
+         swtch(&c->context, &p->context);
+ 
+diff --git a/xv6/kernel/proc.h b/xv6/kernel/proc.h
+index 5f6d1d2..c4489d4 100644
+--- a/xv6/kernel/proc.h
++++ b/xv6/kernel/proc.h
+@@ -85,6 +85,8 @@ struct proc {
+   // p->lock must be held when using these:
+   enum procstate state; // Process state
+   uint64 runtime;       // CPU timer ticks since allocation
++  int quantum;          // Ticks allowed per dispatch
++  int consumed;         // Ticks used since dispatch
+   void *chan;           // If non-zero, sleeping on chan
+   int killed;           // If non-zero, have been killed
+   int xstate;           // Exit status to be returned to parent's wait
+diff --git a/xv6/kernel/syscall.c b/xv6/kernel/syscall.c
+index 5f37b0a..6c40a3d 100644
+--- a/xv6/kernel/syscall.c
++++ b/xv6/kernel/syscall.c
+@@ -103,6 +103,7 @@ extern uint64 sys_link(void);
+ extern uint64 sys_mkdir(void);
+ extern uint64 sys_close(void);
+ extern uint64 sys_sync(void);
++extern uint64 sys_setlogquantum(void);
+ extern uint64 sys_getruntime(void);
+ 
+ // An array mapping syscall numbers from syscall.h
+@@ -131,6 +132,7 @@ static uint64 (*syscalls[])(void) = {
+   [SYS_mkdir]   = sys_mkdir,
+   [SYS_close]   = sys_close,
+   [SYS_sync]    = sys_sync,
++  [SYS_setlogquantum] = sys_setlogquantum,
+   [SYS_getruntime] = sys_getruntime,
+   // clang-format on
+ };
+diff --git a/xv6/kernel/syscall.h b/xv6/kernel/syscall.h
+index 88aa3d7..f557f36 100644
+--- a/xv6/kernel/syscall.h
++++ b/xv6/kernel/syscall.h
+@@ -22,3 +22,4 @@
+ #define SYS_close  21
+ #define SYS_sync   22
+ #define SYS_getruntime 23
++#define SYS_setlogquantum 24
+diff --git a/xv6/kernel/sysproc.c b/xv6/kernel/sysproc.c
+index 9e09818..506ebc4 100644
+--- a/xv6/kernel/sysproc.c
++++ b/xv6/kernel/sysproc.c
+@@ -120,3 +120,19 @@ sys_getruntime(void)
+   release(&p->lock);
+   return runtime;
+ }
++
++uint64
++sys_setlogquantum(void)
++{
++  int ticks;
++  argint(0, &ticks);
++  if (ticks < 1 || ticks > 100)
++    return -1;
++
++  // Keep ticks already used so repeated calls cannot defer preemption.
++  struct proc *p = myproc();
++  acquire(&p->lock);
++  p->quantum = ticks;
++  release(&p->lock);
++  return 0;
++}
+diff --git a/xv6/kernel/trap.c b/xv6/kernel/trap.c
+index a5509a2..249a826 100644
+--- a/xv6/kernel/trap.c
++++ b/xv6/kernel/trap.c
+@@ -26,8 +26,10 @@ processtick(void)
+ 
+   acquire(&p->lock);
+   p->runtime++;
++  int expired = ++p->consumed >= p->quantum;
+   release(&p->lock);
+-  yield();
++  if (expired)
++    yield();
+ }
+ 
+ void
+diff --git a/xv6/user/schedtest.h b/xv6/user/schedtest.h
+new file mode 100644
+index 0000000..d5e868a
+--- /dev/null
++++ b/xv6/user/schedtest.h
+@@ -0,0 +1,74 @@
++// Each child configures itself before the parent opens the start gate.
++// The trace fits in one pipe so recording never needs to wait for space.
++#define SAMPLES 6
++
++static void
++fail(void)
++{
++  printf("scheduling test FAIL\n");
++  exit(1);
++}
++
++static void
++trace(int children, int (*configure)(int), char *events)
++{
++  int ready[2], gate[2], log[2];
++  if (pipe(ready) || pipe(gate) || pipe(log))
++    fail();
++
++  for (int i = 0; i < children; i++) {
++    int pid = fork();
++    if (pid < 0)
++      fail();
++    if (pid == 0) {
++      close(ready[0]);
++      close(gate[1]);
++      char mark = 'A' + i;
++      char token = configure(i) ? 'E' : 'R';
++      if (write(ready[1], &token, 1) != 1 || token == 'E')
++        exit(1);
++      close(ready[1]);
++      // EOF releases all workers together.
++      if (read(gate[0], &token, 1) != 0)
++        exit(1);
++      uint64 start = getruntime();
++      for (int j = 0; j < SAMPLES; j++) {
++        while (getruntime() - start < j)
++          for (volatile int k = 0; k < 10000; k++)
++            ;
++        if (write(log[1], &mark, 1) != 1)
++          exit(1);
++      }
++      while (getruntime() - start < SAMPLES)
++        ;
++      exit(0);
++    }
++  }
++  close(ready[1]);
++  close(log[1]);
++  char token;
++  for (int i = 0; i < children; i++)
++    if (read(ready[0], &token, 1) != 1 || token != 'R')
++      fail();
++  // Let the last ready worker block and release near a fresh timer tick.
++  pause(2);
++  close(gate[1]);
++  for (int i = 0; i < children; i++) {
++    int status;
++    if (wait(&status) < 0 || status != 0)
++      fail();
++  }
++  int n = children * SAMPLES;
++  if (read(log[0], events, n) != n)
++    fail();
++  events[n] = 0;
++  printf("tick trace %s\n", events);
++  for (int i = 0; i < children; i++) {
++    int count = 0;
++    for (int j = 0; j < n; j++)
++      if (events[j] == 'A' + i)
++        count++;
++    if (count != SAMPLES)
++      fail();
++  }
++}
+diff --git a/xv6/user/testquantum.c b/xv6/user/testquantum.c
+new file mode 100644
+index 0000000..0577e0f
+--- /dev/null
++++ b/xv6/user/testquantum.c
+@@ -0,0 +1,24 @@
++#include "kernel/types.h"
++#include "user/user.h"
++#include "schedtest.h"
++
++static int
++configure(int i)
++{
++  // A keeps the default. Invalid requests must leave B at three ticks.
++  return i && (setlogquantum(3) || setlogquantum(0) != -1 ||
++               setlogquantum(-1) != -1 || setlogquantum(101) != -1);
++}
++
++int
++main(int argc, char **argv)
++{
++  char events[2 * SAMPLES + 1];
++  printf("A default, B quantum 3\n");
++  trace(2, configure, events);
++  if (argc == 2 && strcmp(argv[1], "single") == 0 &&
++      strcmp(events, "ABBBABBBAAAA") && strcmp(events, "BBBABBBAAAAA"))
++    fail();
++  printf("testquantum PASS (rejected -1, 0, 101)\n");
++  exit(0);
++}
+diff --git a/xv6/user/user.h b/xv6/user/user.h
+index a92d3dc..a7f17c0 100644
+--- a/xv6/user/user.h
++++ b/xv6/user/user.h
+@@ -25,6 +25,7 @@ char *sys_sbrk(int, int);
+ int pause(int);
+ int uptime(void);
+ int sync(void);
++int setlogquantum(int);
+ uint64 getruntime(void);
+ 
+ // ulib.c
+diff --git a/xv6/user/usys.pl b/xv6/user/usys.pl
+index b41e152..dc44eb1 100755
+--- a/xv6/user/usys.pl
++++ b/xv6/user/usys.pl
+@@ -44,3 +44,4 @@ entry("pause");
+ entry("uptime");
+ entry("sync");
+ entry("getruntime");
++entry("setlogquantum");

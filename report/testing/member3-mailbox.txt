@@ -1,0 +1,58 @@
+Testing xv6/getruntime-242788.patch
+7d7e5ebdb244ee8d6c7bb8f2f8a8f5075c6d497ec2ff845b0d4220a01b2f9036  xv6/getruntime-242788.patch
+PASS git mailsplit 1 message
+Author: Muhammad Abdullah
+Email: abdullah.akram07003@gmail.com
+Subject: xv6: account for CPU ticks and expose getruntime()
+Date: Sat, 12 Dec 2026 19:27:42 +0500
+
+PASS raw mailbox and git mailinfo diff applicable
+Testing patches/member3.patch
+0c452b32fe22730c25b23030e303680222726536d63ee8eaf85fdcc289c4788e  patches/member3.patch
+PASS git mailsplit 1 message
+Author: Muhammad Abdullah
+Email: abdullah.akram07003@gmail.com
+Subject: xv6: account for CPU ticks and expose getruntime()
+Date: Sat, 12 Dec 2026 19:27:42 +0500
+
+PASS git apply --index --check from clean repository root (temporary index)
+PASS raw mailbox and git mailinfo diff applicable
+PASS identical xv6/Makefile
+PASS identical xv6/kernel/proc.c
+PASS identical xv6/kernel/proc.h
+PASS identical xv6/kernel/syscall.c
+PASS identical xv6/kernel/syscall.h
+PASS identical xv6/kernel/sysproc.c
+PASS identical xv6/kernel/trap.c
+PASS identical xv6/user/testruntime.c
+PASS identical xv6/user/user.h
+PASS identical xv6/user/usys.pl
+Runtime test of patches/member3.patch from isolated repository baseline 92a49f7
+riscv64-linux-gnu-ld: warning: kernel/kernel has a LOAD segment with RWX permissions
+riscv64-linux-gnu-ld: warning: user/_forktest has a LOAD segment with RWX permissions
+nmeta 47 (boot, super, log blocks 31, inode blocks 13, bitmap blocks 1) blocks 1953 total 2000
+balloc: first 993 blocks have been allocated
+balloc: write bitmap block at sector 46
+CPUS=1
+
+xv6 kernel is booting
+
+init: starting sh
+$ testruntime
+CPU ticks before=0 busy=5 after pause(5)=5
+child initial=0
+testruntime PASS
+$ QEMU: Terminated
+CPUS=3
+
+xv6 kernel is booting
+
+hart 2 starting
+hart 1 starting
+init: starting sh
+$ testruntime
+CPU ticks before=0 busy=4 after pause(5)=4
+child initial=0
+testruntime PASS
+$ QEMU: Terminated
+

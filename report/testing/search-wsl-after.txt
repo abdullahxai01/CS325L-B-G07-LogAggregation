@@ -1,0 +1,31 @@
+********* Start testing of DashboardTest *********
+Config: Using QtTest library 6.4.2, Qt 6.4.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 13.2.0), ubuntu 24.04
+QINFO  : DashboardTest::initTestCase() Display "xcb"
+PASS   : DashboardTest::initTestCase()
+QINFO  : DashboardTest::pipeline() Parser rows 4 archived 3 evicted ID found and escaped message matched "Stored 3     Cache size 1     Evictions 2\nHits 0     Misses 1     Hit rate 0.00%"
+PASS   : DashboardTest::pipeline()
+QINFO  : DashboardTest::archiveKeyboard(completed) "Completed" focus on opening search QWidget(0x0) query enabled true readOnly false
+QINFO  : DashboardTest::archiveKeyboard(completed) Typed "a-1" found "A-1"
+PASS   : DashboardTest::archiveKeyboard(completed)
+QINFO  : DashboardTest::archiveKeyboard(stopped) "Stopped" focus on opening search QLineEdit(0x5b4e7a77d360, name="archiveQuery") query enabled true readOnly false
+QINFO  : DashboardTest::archiveKeyboard(stopped) Typed "a-1" found "A-1"
+PASS   : DashboardTest::archiveKeyboard(stopped)
+QINFO  : DashboardTest::transitions() Stop from Running archived 3428
+QINFO  : DashboardTest::transitions() Stop from Pausing archived 1857
+QINFO  : DashboardTest::transitions() Stop from Resuming archived 5632
+PASS   : DashboardTest::transitions()
+QINFO  : DashboardTest::shutdown() "Collector" "PID 24526   Worker 24535 · running" "Queue  0 / 32"
+QINFO  : DashboardTest::shutdown() "Parser" "PID 24527   Worker 24532 · running" "Queue  0 / 32"
+QINFO  : DashboardTest::shutdown() "Storage" "PID 24528   Worker 24529 · running" "Queue  25 / 32"
+QINFO  : DashboardTest::shutdown() SIGUSR2 "Flushed 1029 records" SIGUSR1 reload and rollback, timer ticks 10
+QINFO  : DashboardTest::shutdown() Confirmed "PGID 24526" "Last live pause   1.303750 ms" "Paused snapshot  32 / 32"
+QINFO  : DashboardTest::shutdown() Stop 10174 7277 2897 pending "0"
+QINFO  : DashboardTest::shutdown() "Collector" "PID 24545   Worker 24554 · running" "Queue  0 / 32"
+QINFO  : DashboardTest::shutdown() "Parser" "PID 24546   Worker 24551 · running" "Queue  0 / 32"
+QINFO  : DashboardTest::shutdown() "Storage" "PID 24547   Worker 24548 · running" "Queue  0 / 32"
+QINFO  : DashboardTest::shutdown() Confirmed "PGID 24545" "Last live pause   9.641858 ms" "Paused snapshot  23 / 32"
+QINFO  : DashboardTest::shutdown() Close 5294 0 5294 pending "0"
+PASS   : DashboardTest::shutdown()
+PASS   : DashboardTest::cleanupTestCase()
+Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 10977ms
+********* Finished testing of DashboardTest *********

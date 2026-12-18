@@ -1,0 +1,210 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Muhammad Abdullah <abdullah.akram07003@gmail.com>
+Date: Sat, 12 Dec 2026 19:27:42 +0500
+Subject: [PATCH] xv6: account for CPU ticks and expose getruntime()
+
+Extracted from xv6/getruntime.patch in Log-Aggregation-Pipeline
+commit c8f0c25cd8beb2847b8648841d7b1e41c0402011.
+The author and date identify the source commit containing the team
+patches. The zero envelope ID denotes an extraction without a
+standalone implementation commit.
+
+Apply at the Log-Aggregation-test root at 92a49f7.
+Paths and the usys.pl mode match the project baseline.
+---
+diff --git a/xv6/Makefile b/xv6/Makefile
+index a26f3db..874f3de 100644
+--- a/xv6/Makefile
++++ b/xv6/Makefile
+@@ -147,6 +147,7 @@ UPROGS=\
+ 	$U/_grind\
+ 	$U/_wc\
+ 	$U/_zombie\
++	$U/_testruntime\
+ 	$U/_logstress\
+ 	$U/_forphan\
+ 	$U/_dorphan\
+diff --git a/xv6/kernel/proc.c b/xv6/kernel/proc.c
+index 31f23a3..41c0e82 100644
+--- a/xv6/kernel/proc.c
++++ b/xv6/kernel/proc.c
+@@ -124,6 +124,7 @@ allocproc(void)
+ found:
+   p->pid = allocpid();
+   p->state = USED;
++  p->runtime = 0;
+ 
+   // Allocate a trapframe page.
+   if ((p->trapframe = (struct trapframe *)kalloc()) == 0) {
+diff --git a/xv6/kernel/proc.h b/xv6/kernel/proc.h
+index 5603697..5f6d1d2 100644
+--- a/xv6/kernel/proc.h
++++ b/xv6/kernel/proc.h
+@@ -84,6 +84,7 @@ struct proc {
+ 
+   // p->lock must be held when using these:
+   enum procstate state; // Process state
++  uint64 runtime;       // CPU timer ticks since allocation
+   void *chan;           // If non-zero, sleeping on chan
+   int killed;           // If non-zero, have been killed
+   int xstate;           // Exit status to be returned to parent's wait
+diff --git a/xv6/kernel/syscall.c b/xv6/kernel/syscall.c
+index 1800f20..5f37b0a 100644
+--- a/xv6/kernel/syscall.c
++++ b/xv6/kernel/syscall.c
+@@ -103,6 +103,7 @@ extern uint64 sys_link(void);
+ extern uint64 sys_mkdir(void);
+ extern uint64 sys_close(void);
+ extern uint64 sys_sync(void);
++extern uint64 sys_getruntime(void);
+ 
+ // An array mapping syscall numbers from syscall.h
+ // to the function that handles the system call.
+@@ -130,6 +131,7 @@ static uint64 (*syscalls[])(void) = {
+   [SYS_mkdir]   = sys_mkdir,
+   [SYS_close]   = sys_close,
+   [SYS_sync]    = sys_sync,
++  [SYS_getruntime] = sys_getruntime,
+   // clang-format on
+ };
+ 
+diff --git a/xv6/kernel/syscall.h b/xv6/kernel/syscall.h
+index 5a4a39f..88aa3d7 100644
+--- a/xv6/kernel/syscall.h
++++ b/xv6/kernel/syscall.h
+@@ -21,3 +21,4 @@
+ #define SYS_mkdir  20
+ #define SYS_close  21
+ #define SYS_sync   22
++#define SYS_getruntime 23
+diff --git a/xv6/kernel/sysproc.c b/xv6/kernel/sysproc.c
+index cd25557..9e09818 100644
+--- a/xv6/kernel/sysproc.c
++++ b/xv6/kernel/sysproc.c
+@@ -110,3 +110,13 @@ sys_uptime(void)
+   release(&tickslock);
+   return xticks;
+ }
++
++uint64
++sys_getruntime(void)
++{
++  struct proc *p = myproc();
++  acquire(&p->lock);
++  uint64 runtime = p->runtime;
++  release(&p->lock);
++  return runtime;
++}
+diff --git a/xv6/kernel/trap.c b/xv6/kernel/trap.c
+index 00e99bc..a5509a2 100644
+--- a/xv6/kernel/trap.c
++++ b/xv6/kernel/trap.c
+@@ -16,6 +16,20 @@ void kernelvec();
+ 
+ extern int devintr();
+ 
++// Called once per local timer interrupt, with interrupts disabled.
++static void
++processtick(void)
++{
++  struct proc *p = myproc();
++  if (p == 0)
++    return;
++
++  acquire(&p->lock);
++  p->runtime++;
++  release(&p->lock);
++  yield();
++}
++
+ void
+ trapinit(void)
+ {
+@@ -78,13 +92,12 @@ usertrap(void)
+     setkilled(p);
+   }
+ 
++  if (which_dev == 2)
++    processtick();
++
+   if (killed(p))
+     kexit(-1);
+ 
+-  // give up the CPU if this is a timer interrupt.
+-  if (which_dev == 2)
+-    yield();
+-
+   prepare_return();
+ 
+   // the user page table to switch to, for trampoline.S
+@@ -153,9 +166,8 @@ kerneltrap()
+     panic("kerneltrap");
+   }
+ 
+-  // give up the CPU if this is a timer interrupt.
+-  if (which_dev == 2 && myproc() != 0)
+-    yield();
++  if (which_dev == 2)
++    processtick();
+ 
+   // the yield() may have caused some traps to occur,
+   // so restore trap registers for use by kernelvec.S's sepc instruction.
+diff --git a/xv6/user/testruntime.c b/xv6/user/testruntime.c
+new file mode 100644
+index 0000000..f3b796e
+--- /dev/null
++++ b/xv6/user/testruntime.c
+@@ -0,0 +1,32 @@
++#include "kernel/types.h"
++#include "user/user.h"
++
++int
++main(void)
++{
++  uint64 before = getruntime();
++  int start = uptime();
++  while (uptime() - start < 5)
++    for (volatile int i = 0; i < 100000; i++)
++      ;
++  uint64 busy = getruntime();
++  pause(5);
++  uint64 slept = getruntime();
++  printf("CPU ticks before=%d busy=%d after pause(5)=%d\n",
++         (int)before, (int)busy, (int)slept);
++
++  int pid = fork();
++  if (pid == 0) {
++    uint64 initial = getruntime();
++    printf("child initial=%d\n", (int)initial);
++    exit(initial >= slept);
++  }
++  int status;
++  if (pid < 0 || wait(&status) != pid || status != 0 ||
++      busy <= before || slept - busy >= 5) {
++    printf("testruntime FAIL\n");
++    exit(1);
++  }
++  printf("testruntime PASS\n");
++  exit(0);
++}
+diff --git a/xv6/user/user.h b/xv6/user/user.h
+index 29aad59..a92d3dc 100644
+--- a/xv6/user/user.h
++++ b/xv6/user/user.h
+@@ -25,6 +25,7 @@ char *sys_sbrk(int, int);
+ int pause(int);
+ int uptime(void);
+ int sync(void);
++uint64 getruntime(void);
+ 
+ // ulib.c
+ int stat(const char *, struct stat *);
+diff --git a/xv6/user/usys.pl b/xv6/user/usys.pl
+index 4d054e8..b41e152 100644
+--- a/xv6/user/usys.pl
++++ b/xv6/user/usys.pl
+@@ -43,3 +43,4 @@ entry("sbrk");
+ entry("pause");
+ entry("uptime");
+ entry("sync");
++entry("getruntime");

@@ -1,0 +1,63 @@
+./build/experiments
+cmake -S app -B build/gui -DCMAKE_BUILD_TYPE=Release
+FCFS J1[0,5) J2[5,8) J3[8,9) J4[9,11) waits 0 4 6 7 mean=4.25 simulated ms
+RR J1[0,2) J2[2,4) J3[4,5) J4[5,7) J1[7,9) J2[9,10) J1[10,11) waits 6 6 2 3 mean=4.25 simulated ms
+SJF J1[0,5) J3[5,6) J4[6,8) J2[8,11) waits 0 7 3 4 mean=3.5 simulated ms
+Priority J1[0,5) J4[5,7) J3[7,8) J2[8,11) waits 0 7 5 3 mean=3.75 simulated ms
+FIFO A:miss B:miss C:miss A:hit D:miss A:miss hits=1 evictions=2
+LRU A:miss B:miss C:miss A:hit D:miss A:hit hits=2 evictions=1
+python3 experiments/plot.py
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE  
+-- Performing Test HAVE_STDATOMIC
+PASS collector: PIDs, success, fork failure, exec failure, exit 42, SIGTERM, EINTR retry, reaping
+-- Performing Test HAVE_STDATOMIC - Success
+-- Found WrapAtomic: TRUE  
+-- Found OpenGL: /usr/lib/x86_64-linux-gnu/libOpenGL.so   
+-- Found WrapOpenGL: TRUE  
+-- Could NOT find XKB (missing: XKB_LIBRARY XKB_INCLUDE_DIR) (Required is at least version "0.5.0")
+-- Found WrapVulkanHeaders: /usr/include  
+make: *** [Makefile:58: test-m1] Error 124
+make: *** Waiting for unfinished jobs....
+-- Qt SVG unavailable, using system librsvg
+-- Configuring done (91.5s)
+-- Generating done (0.2s)
+-- Build files have been written to: /tmp/tmp.b5p6seofBJ/build/gui
+cmake --build build/gui
+gmake[1]: Entering directory '/tmp/tmp.b5p6seofBJ/build/gui'
+gmake[2]: Entering directory '/tmp/tmp.b5p6seofBJ/build/gui'
+gmake[3]: Entering directory '/tmp/tmp.b5p6seofBJ/build/gui'
+gmake[3]: Leaving directory '/tmp/tmp.b5p6seofBJ/build/gui'
+gmake[3]: Entering directory '/tmp/tmp.b5p6seofBJ/build/gui'
+[  7%] Building CXX object CMakeFiles/panel.dir/dashboard.cpp.o
+[ 23%] Building CXX object CMakeFiles/panel.dir/pipeline.cpp.o
+[ 23%] Building CXX object CMakeFiles/panel.dir/graphs.cpp.o
+/tmp/tmp.b5p6seofBJ/app/graphs.cpp:56:1: fatal error: opening dependency file CMakeFiles/panel.dir/graphs.cpp.o.d: No such file or directory
+   56 | }
+      | ^
+compilation terminated.
+gmake[3]: *** [CMakeFiles/panel.dir/build.make:104: CMakeFiles/panel.dir/graphs.cpp.o] Error 1
+gmake[3]: *** Waiting for unfinished jobs....
+/tmp/tmp.b5p6seofBJ/app/pipeline.cpp:302:1: fatal error: opening dependency file CMakeFiles/panel.dir/pipeline.cpp.o.d: No such file or directory
+  302 | }
+      | ^
+compilation terminated.
+gmake[3]: *** [CMakeFiles/panel.dir/build.make:90: CMakeFiles/panel.dir/pipeline.cpp.o] Error 1
+/tmp/tmp.b5p6seofBJ/app/dashboard.cpp:338:1: fatal error: opening dependency file CMakeFiles/panel.dir/dashboard.cpp.o.d: No such file or directory
+  338 | }
+      | ^
+compilation terminated.
+gmake[3]: *** [CMakeFiles/panel.dir/build.make:76: CMakeFiles/panel.dir/dashboard.cpp.o] Error 1
+gmake[3]: Leaving directory '/tmp/tmp.b5p6seofBJ/build/gui'
+gmake[2]: *** [CMakeFiles/Makefile2:89: CMakeFiles/panel.dir/all] Error 2
+gmake[2]: Leaving directory '/tmp/tmp.b5p6seofBJ/build/gui'
+gmake[1]: *** [Makefile:91: all] Error 2
+gmake[1]: Leaving directory '/tmp/tmp.b5p6seofBJ/build/gui'
+make: *** [Makefile:125: gui] Error 2

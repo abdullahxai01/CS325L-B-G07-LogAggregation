@@ -1,3 +1,4 @@
+#include "common/group.h"
 #include "common/options.h"
 #include "common/signals.h"
 #include <cerrno>
@@ -34,6 +35,15 @@ int main(int argc, char** argv)
         std::cout << "Archive: " << path << std::endl;
     std::vector<pid_t> modules;
     bool failed = false;
+    pipeline::Group group;
+    int clockFd = memfd_create("b7-clock",0);
+    int gate[2];
+    if (clockFd<0 || ftruncate(clockFd,sizeof(pipeline::Shared)) ||
+        !pipeline::attach(clockFd,true) || pipe(gate) ||
+        setenv("B7_CLOCK_FD",std::to_string(clockFd).c_str(),1)) {
+        std::perror("pipeline startup");
+        return 1;
+    }
     signals::block_interrupt();
     for (const char* name : {"collector", "parser", "storage"}) {
         std::string program = std::string(argv[1]) + "/" + name;
@@ -45,17 +55,35 @@ int main(int argc, char** argv)
             break;
         }
         if (pid == 0) {
+            close(gate[1]);
+            // The first child leads. Nobody enters a module until the
+            // launcher has checked all three memberships.
+            if (setpgid(0,group.id < 0 ? 0 : group.id)) _exit(126);
+            char token;
+            if (read(gate[0],&token,1)!=1) _exit(126);
+            close(gate[0]);
             execl(program.c_str(), name, "--pipeline", static_cast<char*>(nullptr));
             std::perror(name);
             _exit(127);
         }
         modules.push_back(pid);
+        if (group.id<0) group.id=pid;
+        if (setpgid(pid,group.id) || getpgid(pid)!=group.id || group.id==getpgrp()) {
+            std::perror("pipeline process group");
+            failed=true;
+            break;
+        }
     }
 
+    close(gate[0]);
+    if (!failed && write(gate[1],"run",3)!=3) failed=true;
+    close(gate[1]);
+    if (failed) signals::stopping=1;
     signals::unblock_interrupt();
     const bool dashboard = std::getenv("B7_DASHBOARD") && modules.size() == 3;
     const auto parents = modules;
-    if (dashboard) std::cout << "ready" << std::endl;
+    const bool controlEnabled = dashboard || std::getenv("B7_CONTROL");
+    if (controlEnabled && !failed) dprintf(1,"group %d\nready\n",group.id);
 
     using Clock = std::chrono::steady_clock;
     auto deadline = Clock::time_point::max();
@@ -64,23 +92,42 @@ int main(int argc, char** argv)
     for (;;) {
         // Only the launcher owns and reaps these PIDs. Never signal a stale GUI PID.
         pollfd control{STDIN_FILENO, POLLIN, 0};
-        if (dashboard && poll(&control, 1, 0) > 0 && (control.revents & POLLIN)) {
+        if (controlEnabled && !stopping && poll(&control, 1, 0) > 0 && (control.revents & POLLIN)) {
             char command;
-            if (read(0, &command, 1) == 1 && (command == 'R' || command == 'F')) {
+            if (read(0,&command,1)!=1) command=0;
+            if (command=='P') {
+                if (!group.pause(modules)) dprintf(1,"pause unavailable\n");
+            } else if (command=='C') {
+                if (group.resume(modules)) dprintf(1,"resumed %d\n",group.id);
+                else signals::stopping=1;
+            } else if (dashboard && !group.paused && (command=='R' || command=='F')) {
                 pid_t target = parents[command == 'R' ? 1 : 2];
                 if (std::find(modules.begin(), modules.end(), target) == modules.end() ||
                     kill(target, command == 'R' ? SIGUSR1 : SIGUSR2) < 0)
                     std::cout << "request failed " << command << std::endl;
             }
         }
+        if (group.paused && !group.complete(modules,false)) {
+            std::cerr << "Group member exited while paused\n";
+            failed=true;
+            signals::stopping=1;
+        }
         if (signals::stopping && !stopping) {
             stopping = true;
             deadline = Clock::now() + std::chrono::seconds(4);
+            pipeline::shared->shutdown=true;
             for (pid_t pid : modules) kill(pid, SIGINT);
+            // Pending SIGINT plus the shared intake flag prevent a new
+            // Collector turn when a paused pipeline wakes for shutdown.
+            if (group.paused && pipeline::owned(group.id,modules)) {
+                killpg(group.id,SIGINT);
+                if (!group.resume(modules)) failed=true;
+            }
         }
         if (!forced && Clock::now() >= deadline) {
             forced = failed = true;
             std::cerr << "Shutdown deadline reached, pending records unconfirmed\n";
+            if (pipeline::owned(group.id,modules)) killpg(group.id,SIGKILL);
             for (pid_t pid : modules) kill(pid, SIGKILL);
         }
         int status;

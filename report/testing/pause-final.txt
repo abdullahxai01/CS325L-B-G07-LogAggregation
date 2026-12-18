@@ -1,0 +1,19 @@
+PASS measured CSV and 12 SVG points
+complete launcher 5 group 6 parents [6, 7, 8] workers [15, 10, 9]
+paused 6 0.673793 32 32 32
+paused 6 7.089704 32 5 32
+PASS complete 60000 ordered unique archived, zero pending, reaped and cleaned
+empty launcher 18 group 19 parents [19, 20, 21] workers [22, 23, 28]
+paused 19 1.850354 0 0 0
+PASS empty 1 ordered unique archived, zero pending, reaped and cleaned
+interrupt launcher 31 group 32 parents [32, 33, 34] workers [38, 35, 41]
+paused 32 1.307886 2 32 0
+PASS interrupt 2112 ordered unique archived, zero pending, reaped and cleaned
+pausing launcher 44 group 45 parents [45, 46, 47] workers [54, 49, 48]
+PASS pausing 1889 ordered unique archived, zero pending, reaped and cleaned
+resuming launcher 57 group 58 parents [58, 59, 60] workers [61, 67, 64]
+paused 58 1.392938 0 31 29
+PASS resuming 2856 ordered unique archived, zero pending, reaped and cleaned
+failure launcher 70 group 71 parents [71, 72, 73] workers [74, 80, 75]
+paused 71 2.156917 0 0 0
+PASS failed worker detected, reaped and cleaned

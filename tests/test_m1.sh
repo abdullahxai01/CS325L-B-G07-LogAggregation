@@ -25,6 +25,8 @@ expect_failure() {
 }
 
 for module in collector parser storage; do
+    case "$module" in collector) srcdir=module1-zohaib;; parser) srcdir=module2-yasir;; esac
+    if [ "$module" = storage ]; then srcdir="module3-242788"; fi
     "build/$module" >"$tmp/output" 2>&1 || fail "normal run"
     child=$(awk '/parent PID/ {print $7}' "$tmp/output")
     awk '/parent PID/ {if ($4+0 > 0 && $7+0 > 0 && $4+0 != $7+0) ok=1}
@@ -33,7 +35,7 @@ for module in collector parser storage; do
     expect "worker exited with status 0"
 
     # Only the test parent links the simulated system call failures.
-    $CXX $CPPFLAGS $CXXFLAGS "$module/$module.cpp" build/process.o build/ipc.o build/signals.o build/threads.o build/queue.o build/sync.o build/scheduling.o tests/process_checks.cpp \
+    $CXX $CPPFLAGS $CXXFLAGS "$srcdir/$module.cpp" build/process.o build/ipc.o build/signals.o build/threads.o build/queue.o build/sync.o build/scheduling.o tests/process_checks.cpp \
         -Wl,--wrap=fork,--wrap=waitpid -o "$tmp/$module"
     if M1_FAIL_FORK=1 "$tmp/$module" >"$tmp/output" 2>&1; then
         fail "fork failure ignored"

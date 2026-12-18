@@ -92,6 +92,8 @@ Dashboard::Dashboard()
         QLabel#status { color:#155c68; font-weight:bold; padding:6px; }
         QFrame#card, QTabWidget::pane { background:white; border:1px solid #d5e1ea; border-radius:8px; }
         QPushButton,QComboBox,QSpinBox,QLineEdit { background:white; padding:6px; border:1px solid #bdcedb; border-radius:5px; }
+        QLineEdit#archivePath { background:#eff4f8; color:#52677a; }
+        QLineEdit#archiveQuery:focus { border-color:#0a7268; background:#f1fffc; }
         QPushButton:hover { background:#e2eff7; }
         QPushButton#start:enabled { background:#0a7268; color:white; border-color:#0a7268; font-weight:bold; }
         QPushButton#stop:enabled { color:#ad1936; border-color:#ad1936; }
@@ -112,7 +114,7 @@ Dashboard::Dashboard()
     start->setObjectName("start");
     stop->setObjectName("stop");
     auto refresh = new QPushButton("Refresh Graphs");
-    main->addLayout(row({title,state,refresh,start,stop}));
+    main->addLayout(row({title,state,refresh,start,pauseRun,resumeRun,stop}));
     auto cards = new QHBoxLayout;
     int index = 0;
     for (auto name : {"Collected","Filtered","Archived","Pending"}) {
@@ -126,6 +128,9 @@ Dashboard::Dashboard()
         cards->addWidget(card);
     }
     main->addLayout(cards);
+    auto live = row({groupId,latency});
+    live->addStretch();
+    main->addLayout(live);
     main->addWidget(tabs,1);
     notice->setTextFormat(Qt::PlainText);
     notice->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
@@ -153,6 +158,10 @@ Dashboard::Dashboard()
         left[i]->addLayout(row({processes[i],queues[i]}));
         policies[i] = new QComboBox;
     }
+    graphs[3] = new Chart;
+    graphs[3]->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Ignored);
+    graphs[3]->setCursor(Qt::PointingHandCursor);
+    tabs->addTab(graphs[3],"Pause experiment");
     policies[0]->addItem("First Come First Served","fcfs");
     policies[0]->addItem("Round Robin","rr");
     policies[1]->addItem("FIFO compatibility","fifo");
@@ -202,7 +211,9 @@ Dashboard::Dashboard()
     cache->setText("Cache statistics unavailable");
     left[2]->addWidget(cache);
     left[2]->addLayout(row({flush,flushStatus}));
+    archive->setObjectName("archivePath");
     archive->setReadOnly(true);
+    left[2]->addWidget(new QLabel("Archive path (read-only)"));
     archive->setPlaceholderText("Archive path appears when the pipeline starts");
     left[2]->addWidget(archive);
     left[2]->addStretch();
@@ -211,7 +222,14 @@ Dashboard::Dashboard()
     auto results = new QWidget;
     history->addTab(results,"Archive search");
     auto layout = new QVBoxLayout(results);
+    query->setObjectName("archiveQuery");
     query->setPlaceholderText("Record ID or message");
+    // Both the outer Storage tab and the inner search tab can reveal the input.
+    auto focusSearch = [this] {
+        if (query->isVisible()) query->setFocus(Qt::TabFocusReason);
+    };
+    connect(history,&QTabWidget::currentChanged,this,focusSearch);
+    connect(tabs,&QTabWidget::currentChanged,this,focusSearch);
     severity->addItem("All severities");
     severity->addItems(levels);
     layout->addLayout(row({query,severity,search,found}));
@@ -228,6 +246,14 @@ Dashboard::Dashboard()
     });
     connect(refresh,&QPushButton::clicked,this,&Dashboard::graphsRefresh);
     connect(start,&QPushButton::clicked,this,&Dashboard::launch);
+    connect(pauseRun,&QPushButton::clicked,this,[this] {
+        if (process.write("P",1)==1) state->setText("Pausing");
+        controls();
+    });
+    connect(resumeRun,&QPushButton::clicked,this,[this] {
+        if (process.write("C",1)==1) state->setText("Resuming");
+        controls();
+    });
     connect(stop,&QPushButton::clicked,this,&Dashboard::requestStop);
     connect(apply,&QPushButton::clicked,this,[this]{ if (saveFilter()) signalRequest('R'); });
     connect(flush,&QPushButton::clicked,this,[this]{ signalRequest('F'); });

@@ -1,3 +1,4 @@
+#include "pause.h"
 #include "process.h"
 
 #include <cerrno>
@@ -67,6 +68,10 @@ int run_worker(const std::string& module, const std::string& worker,
         close(source->input);
         source->input = -1;
     }
+    if (pipeline::shared) {
+        pipeline::slot = module == "Collector" ? 0 : module == "Parser" ? 1 : 2;
+        pipeline::shared->workers[pipeline::slot] = child;
+    }
     std::cout << module << " parent PID " << getpid() << ", child PID " << child << std::endl;
 
     // Drain before waiting. Otherwise a worker can block on a full pipe forever.
@@ -109,7 +114,7 @@ int run_worker(const std::string& module, const std::string& worker,
 
     // EOF normally means the worker is exiting. Bound the wait in case it
     // closed stdout early and stalled. Always reap it, even after a timeout.
-    using Clock = std::chrono::steady_clock;
+    using Clock = pipeline::ActiveClock;
     const auto deadline = Clock::now() + std::chrono::seconds(5);
     while (result == 0) {
         events();
@@ -154,6 +159,8 @@ int run_stage(int argc, char** argv, const std::function<int(bool)>& stage, int 
 {
     try {
         signals::install(special);
+        if (auto fd = std::getenv("B7_CLOCK_FD"))
+            check(pipeline::attach(std::atoi(fd), false), "cannot map pipeline clock");
         check(argc == 1 || (argc == 2 && std::string(argv[1]) == "--pipeline"),
               "expected --pipeline or no arguments");
         return stage(argc == 2);

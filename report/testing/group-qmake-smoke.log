@@ -1,0 +1,2 @@
+This plugin does not support propagateSizeHints()
+qmake dashboard opened offscreen and closed on SIGINT

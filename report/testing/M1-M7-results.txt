@@ -1,0 +1,206 @@
+PASS collector: PIDs, success, fork failure, exec failure, exit 42, SIGTERM, EINTR retry, reaping
+PASS parser: PIDs, success, fork failure, exec failure, exit 42, SIGTERM, EINTR retry, reaping
+PASS storage: PIDs, success, fork failure, exec failure, exit 42, SIGTERM, EINTR retry, reaping
+timeout 15 build/ipc_test
+PASS escaping, malformed records, bounds, EINTR, short reads/writes and EOF
+PASS disconnected FIFO reader, EPIPE and cleanup
+timeout 60 sh tests/test_m2.sh
+PASS three anonymous pipes and drain before wait
+Status queue=0 stored=4 error=none
+PASS raw_logs, parsed_logs, pipeline_status, two sources, archive and cleanup
+Status queue=0 stored=0 error=none
+Status queue=0 stored=1000 error=none
+PASS empty EOF, long valid records and FIFO backpressure
+PASS oversized, malformed and truncated records
+Status queue=0 stored=4 error=none
+PASS live FIFO names, permissions and storage error feedback
+PASS unsafe paths, existing file preservation and bounded missing peer
+timeout 60 sh tests/test_m3.sh
+PASS verified all six concurrent named pthreads in /proc
+Collector sent=9 filtered=2 pending=0
+A-1|1797537512|INFO|INFO before
+A-2|1797537512|WARN|WARN before
+A-3|1797537512|ERROR|ERROR before
+A-4|1797537512|CRITICAL|CRITICAL before
+A-5|1797537512|UNKNOWN|other before
+A-7|1797537512|ERROR|ERROR after
+A-9|1797537512|ERROR|ERROR retained
+PASS SIGUSR1 live ERROR-only reload and invalid rollback, SIGUSR2 live flush 5/6/7, SIGCHLD and cleanup
+PASS injected fsync failure, continued processing and failure status
+PASS unexpected Collector exit and reaping
+PASS repeated SIGINT during blocked reads, archive preserved
+PASS worker-directed SIGINT relayed through launcher
+Collector sent=2698 filtered=0 pending=0
+Collector stopped intake after 2698 records, remaining input unprocessed (unscanned)
+PASS active SIGINT, exact accepted prefix archived, no remaining PIDs or FIFOs
+PASS SIGINT during FIFO startup
+PASS interrupted full FIFO, bounded failure and child cleanup
+PASS bounded shutdown fallback and unconfirmed pending report
+timeout 120 sh tests/test_m4.sh
+PASS six roles, distinct Linux TIDs, 1048576-byte stacks, joins and empty input
+ALERT CRITICAL id=A-200 timestamp=1797537518 message=CRITICAL sourceA 200
+Collector sent=12000 filtered=0 pending=0
+Status queue=0 stored=12000 error=none
+Storage cache size=64 capacity=64
+Collector joined=2 capacity=32 peak=32 waits=397 processed=12000
+Parser joined=2 capacity=32 peak=32 waits=216 processed=12000
+Storage joined=2 capacity=32 peak=32 waits=2795 processed=12000
+PASS run 1: 12000 ordered records, exact IDs/messages, one CRITICAL alert
+ALERT CRITICAL id=A-200 timestamp=1797537519 message=CRITICAL sourceA 200
+Collector sent=12000 filtered=0 pending=0
+Status queue=0 stored=12000 error=none
+Storage cache size=64 capacity=64
+Collector joined=2 capacity=32 peak=32 waits=519 processed=12000
+Parser joined=2 capacity=32 peak=32 waits=205 processed=12000
+Storage joined=2 capacity=32 peak=32 waits=2562 processed=12000
+PASS run 2: 12000 ordered records, exact IDs/messages, one CRITICAL alert
+ALERT CRITICAL id=A-200 timestamp=1797537519 message=CRITICAL sourceA 200
+Collector sent=12000 filtered=0 pending=0
+Status queue=0 stored=12000 error=none
+Storage cache size=64 capacity=64
+Collector joined=2 capacity=32 peak=32 waits=2059 processed=12000
+Parser joined=2 capacity=32 peak=32 waits=552 processed=12000
+Storage joined=2 capacity=32 peak=32 waits=3530 processed=12000
+PASS run 3: 12000 ordered records, exact IDs/messages, one CRITICAL alert
+ALERT CRITICAL id=A-200 timestamp=1797537520 message=CRITICAL sourceA 200
+Collector sent=12000 filtered=0 pending=0
+Status queue=0 stored=12000 error=none
+Storage cache size=64 capacity=64
+Collector joined=2 capacity=32 peak=32 waits=312 processed=12000
+Parser joined=2 capacity=32 peak=32 waits=223 processed=12000
+Storage joined=2 capacity=32 peak=32 waits=2820 processed=12000
+Collector joined=2 capacity=32 peak=32 waits=312 processed=12000
+PASS slow Forwarder produced backpressure without loss
+PASS pthread_create failure 1, joined 0, children and FIFOs cleaned
+PASS pthread_create failure 2, joined 1, children and FIFOs cleaned
+timeout 30 build/sync_test
+PASS failed post rollback on push and pop, record and permits restored
+PASS empty 0/32 -> full 32/0 -> drained 0/32, real wakeups and EOF
+PASS cancellation with empty and full queues, no synthetic permits
+PASS 50000 concurrent ordered transfers, peak=32
+PASS FIFO cache 32000 inserts, 32000 reader lookups, 31936 evictions, capacity=64
+PASS LRU cache 32000 inserts, 32000 reader lookups, 31936 evictions, capacity=64
+timeout 90 sh tests/test_m5.sh
+cleanup sem=0/0 mutex=0/0
+PASS mutex initialization failure rollback and worker cleanup
+cleanup sem=0/0 mutex=1/1
+PASS records initialization failure rollback and worker cleanup
+cleanup sem=1/1 mutex=1/1
+PASS slots initialization failure rollback and worker cleanup
+cleanup sem=2/2 mutex=1/1
+PASS gate initialization failure rollback and worker cleanup
+cleanup sem=3/3 mutex=1/1
+Collector permits records=0 slots=32 empty_waits=526 pending=0
+Parser permits records=0 slots=32 empty_waits=394 pending=0
+Storage permits records=0 slots=32 empty_waits=8 pending=0
+Collector joined=2 capacity=32 peak=32 waits=10 processed=2417
+Collector sent=2417 filtered=0 pending=0
+PASS SIGINT with producer waiting for slots, exact accepted prefix archived
+cleanup sem=3/3 mutex=1/1
+Collector permits records=0 slots=32 empty_waits=2 pending=0
+Parser permits records=0 slots=32 empty_waits=3 pending=0
+Storage permits records=0 slots=32 empty_waits=4 pending=0
+PASS SIGINT with consumer waiting for records, EOF and zero pending
+cleanup sem=3/3 mutex=1/1
+Alert context previous_id=A-1 severity=INFO
+PASS live cache lookup by Alert after Archive insert
+./build/experiments
+FCFS J1[0,5) J2[5,8) J3[8,9) J4[9,11) waits 0 4 6 7 mean=4.25 simulated ms
+RR J1[0,2) J2[2,4) J3[4,5) J4[5,7) J1[7,9) J2[9,10) J1[10,11) waits 6 6 2 3 mean=4.25 simulated ms
+SJF J1[0,5) J3[5,6) J4[6,8) J2[8,11) waits 0 7 3 4 mean=3.5 simulated ms
+Priority J1[0,5) J4[5,7) J3[7,8) J2[8,11) waits 0 7 5 3 mean=3.75 simulated ms
+FIFO A:miss B:miss C:miss A:hit D:miss A:miss hits=1 evictions=2
+LRU A:miss B:miss C:miss A:hit D:miss A:hit hits=2 evictions=1
+python3 experiments/plot.py
+timeout 15 build/algorithms_test
+PASS scheduling traces, arrivals, RR boundaries, remaining time, ties, idle, formulas and invalid jobs
+PASS FIFO/LRU eviction, recency, duplicate keys, capacity and accounting
+timeout 30 python3 tests/check_results.py
+PASS all CSV rows independently recomputed on matched workloads and all SVG data points checked
+PASS byte-identical regeneration of three CSVs and three graphs
+timeout 100 python3 tests/test_m6.py
+PASS 12 live policy combinations, unequal sources, RR quantum 1 and 3, stable IDs, empty input
+PASS invalid live policies, capacities and quanta rejected
+PASS RR + sjf + fifo: 12000 exact records, 11936 evictions, one CRITICAL alert
+PASS RR + priority + lru: 12000 exact records, 11936 evictions, one CRITICAL alert
+B7_COLLECTOR=rr B7_QUANTUM=2 B7_PARSER=priority B7_CACHE=lru timeout 60 sh tests/test_m3.sh
+PASS verified all six concurrent named pthreads in /proc
+Collector sent=9 filtered=2 pending=0
+A-4|1797537526|CRITICAL|CRITICAL before
+A-3|1797537526|ERROR|ERROR before
+A-2|1797537526|WARN|WARN before
+A-1|1797537526|INFO|INFO before
+A-5|1797537526|UNKNOWN|other before
+A-7|1797537526|ERROR|ERROR after
+A-9|1797537526|ERROR|ERROR retained
+PASS SIGUSR1 live ERROR-only reload and invalid rollback, SIGUSR2 live flush 5/6/7, SIGCHLD and cleanup
+PASS injected fsync failure, continued processing and failure status
+PASS unexpected Collector exit and reaping
+PASS repeated SIGINT during blocked reads, archive preserved
+PASS worker-directed SIGINT relayed through launcher
+Collector sent=6048 filtered=0 pending=0
+Collector stopped intake after 6048 records, remaining input unprocessed (unscanned)
+PASS active SIGINT, exact accepted prefix archived, no remaining PIDs or FIFOs
+PASS SIGINT during FIFO startup
+PASS interrupted full FIFO, bounded failure and child cleanup
+PASS bounded shutdown fallback and unconfirmed pending report
+cmake -S gui -B build/gui -DCMAKE_BUILD_TYPE=Release
+-- Could NOT find XKB (missing: XKB_LIBRARY XKB_INCLUDE_DIR) (Required is at least version "0.5.0")
+-- Qt SVG unavailable, using system librsvg
+-- Configuring done (3.4s)
+-- Generating done (0.1s)
+-- Build files have been written to: /home/abdullahx01/Log-Aggregation-test/build/gui
+cmake --build build/gui
+gmake[1]: Entering directory '/home/abdullahx01/Log-Aggregation-test/build/gui'
+gmake[2]: Entering directory '/home/abdullahx01/Log-Aggregation-test/build/gui'
+gmake[3]: Entering directory '/home/abdullahx01/Log-Aggregation-test/build/gui'
+gmake[3]: Leaving directory '/home/abdullahx01/Log-Aggregation-test/build/gui'
+[ 46%] Built target panel
+gmake[3]: Entering directory '/home/abdullahx01/Log-Aggregation-test/build/gui'
+gmake[3]: Leaving directory '/home/abdullahx01/Log-Aggregation-test/build/gui'
+[ 61%] Built target dashboard
+gmake[3]: Entering directory '/home/abdullahx01/Log-Aggregation-test/build/gui'
+gmake[3]: Leaving directory '/home/abdullahx01/Log-Aggregation-test/build/gui'
+[ 61%] Built target dashboard_test_autogen_timestamp_deps
+gmake[3]: Entering directory '/home/abdullahx01/Log-Aggregation-test/build/gui'
+gmake[3]: Leaving directory '/home/abdullahx01/Log-Aggregation-test/build/gui'
+[ 69%] Built target dashboard_test_autogen
+gmake[3]: Entering directory '/home/abdullahx01/Log-Aggregation-test/build/gui'
+gmake[3]: Leaving directory '/home/abdullahx01/Log-Aggregation-test/build/gui'
+[100%] Built target dashboard_test
+gmake[2]: Leaving directory '/home/abdullahx01/Log-Aggregation-test/build/gui'
+gmake[1]: Leaving directory '/home/abdullahx01/Log-Aggregation-test/build/gui'
+QT_QPA_PLATFORM=offscreen timeout 90 build/gui/dashboard_test
+********* Start testing of DashboardTest *********
+Config: Using QtTest library 6.4.2, Qt 6.4.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 13.2.0), ubuntu 24.04
+QINFO  : DashboardTest::initTestCase() Display "offscreen"
+PASS   : DashboardTest::initTestCase()
+QWARN  : DashboardTest::pipeline() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::pipeline() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::pipeline() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::pipeline() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::pipeline() This plugin does not support propagateSizeHints()
+QINFO  : DashboardTest::pipeline() Parser rows 4 archived 3 evicted ID found and escaped message matched "Stored 3     Cache size 1     Evictions 2\nHits 0     Misses 1     Hit rate 0.00%"
+PASS   : DashboardTest::pipeline()
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QINFO  : DashboardTest::shutdown() "Collector" "PID 6265   Worker 6274 · running" "Queue  0 / 32"
+QINFO  : DashboardTest::shutdown() "Parser" "PID 6266   Worker 6270 · running" "Queue  30 / 32"
+QINFO  : DashboardTest::shutdown() "Storage" "PID 6267   Worker 6268 · running" "Queue  0 / 32"
+QINFO  : DashboardTest::shutdown() SIGUSR2 "Flushed 621 records" SIGUSR1 reload and rollback, timer ticks 15
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QINFO  : DashboardTest::shutdown() Stop 14077 11042 3035 pending "0"
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QINFO  : DashboardTest::shutdown() "Collector" "PID 6278   Worker 6284 · running" "Queue  0 / 32"
+QINFO  : DashboardTest::shutdown() "Parser" "PID 6279   Worker 6287 · running" "Queue  0 / 32"
+QINFO  : DashboardTest::shutdown() "Storage" "PID 6280   Worker 6281 · running" "Queue  21 / 32"
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QINFO  : DashboardTest::shutdown() Close 3867 0 3867 pending "0"
+PASS   : DashboardTest::shutdown()
+PASS   : DashboardTest::cleanupTestCase()
+Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 1341ms
+********* Finished testing of DashboardTest *********

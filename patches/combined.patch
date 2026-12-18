@@ -1,0 +1,456 @@
+diff --git a/Makefile b/Makefile
+index a26f3db..cb1c0a5 100644
+--- a/Makefile
++++ b/Makefile
+@@ -147,6 +147,9 @@ UPROGS=\
+ 	$U/_grind\
+ 	$U/_wc\
+ 	$U/_zombie\
++	$U/_testpriority\
++	$U/_testquantum\
++	$U/_testruntime\
+ 	$U/_logstress\
+ 	$U/_forphan\
+ 	$U/_dorphan\
+diff --git a/kernel/proc.c b/kernel/proc.c
+index 31f23a3..9fbddf3 100644
+--- a/kernel/proc.c
++++ b/kernel/proc.c
+@@ -124,6 +124,10 @@ allocproc(void)
+ found:
+   p->pid = allocpid();
+   p->state = USED;
++  p->runtime = 0;
++  p->quantum = 1;
++  p->priority = 5;
++  p->consumed = 0;
+ 
+   // Allocate a trapframe page.
+   if ((p->trapframe = (struct trapframe *)kalloc()) == 0) {
+@@ -431,6 +435,7 @@ scheduler(void)
+   struct proc *p;
+   struct cpu *c = mycpu();
+ 
++  int next = 0;
+   c->proc = 0;
+   for (;;) {
+     // The most recent process to run may have had interrupts
+@@ -441,31 +446,41 @@ scheduler(void)
+     intr_on();
+     intr_off();
+ 
+-    int found = 0;
+-    for (p = proc; p < &proc[NPROC]; p++) {
++    // Start after this CPU's last winner. Keep the first equal priority.
++    int best = -1;
++    int priority = -1;
++    for (int i = 0; i < NPROC; i++) {
++      int slot = (next + i) % NPROC;
++      p = &proc[slot];
+       acquire(&p->lock);
+-      if (p->state == RUNNABLE) {
+-        // Switch to chosen process.  It is the process's job
+-        // to release its lock and then reacquire it
+-        // before jumping back to us.
+-        p->state = RUNNING;
+-        c->proc = p;
+-        swtch(&c->context, &p->context);
+-
+-        // Don't re-enable interrupts on release.
+-        mycpu()->intena = 0;
+-
+-        // Process is done running for now.
+-        // It should have changed its p->state before coming back.
+-        c->proc = 0;
+-        found = 1;
++      if (p->state == RUNNABLE && p->priority > priority) {
++        best = slot;
++        priority = p->priority;
+       }
+       release(&p->lock);
+     }
+-    if (found == 0) {
+-      // nothing to run; stop running on this core until an interrupt.
++    if (best < 0) {
+       asm volatile("wfi");
++      continue;
+     }
++
++    // Another CPU may have taken the winner while we scanned.
++    p = &proc[best];
++    acquire(&p->lock);
++    if (p->state != RUNNABLE || p->priority != priority) {
++      release(&p->lock);
++      continue;
++    }
++    next = (best + 1) % NPROC;
++    p->state = RUNNING;
++    p->consumed = 0;
++    c->proc = p;
++    swtch(&c->context, &p->context);
++
++    // Don't re-enable interrupts on release.
++    mycpu()->intena = 0;
++    c->proc = 0;
++    release(&p->lock);
+   }
+ }
+ 
+diff --git a/kernel/proc.h b/kernel/proc.h
+index 5603697..68c2c84 100644
+--- a/kernel/proc.h
++++ b/kernel/proc.h
+@@ -84,6 +84,10 @@ struct proc {
+ 
+   // p->lock must be held when using these:
+   enum procstate state; // Process state
++  uint64 runtime;       // CPU timer ticks since allocation
++  int quantum;          // Ticks allowed per dispatch
++  int consumed;         // Ticks used since dispatch
++  int priority;         // 0 (lowest) through 10 (highest)
+   void *chan;           // If non-zero, sleeping on chan
+   int killed;           // If non-zero, have been killed
+   int xstate;           // Exit status to be returned to parent's wait
+diff --git a/kernel/syscall.c b/kernel/syscall.c
+index 1800f20..3fde31c 100644
+--- a/kernel/syscall.c
++++ b/kernel/syscall.c
+@@ -103,6 +103,9 @@ extern uint64 sys_link(void);
+ extern uint64 sys_mkdir(void);
+ extern uint64 sys_close(void);
+ extern uint64 sys_sync(void);
++extern uint64 sys_setlogpriority(void);
++extern uint64 sys_setlogquantum(void);
++extern uint64 sys_getruntime(void);
+ 
+ // An array mapping syscall numbers from syscall.h
+ // to the function that handles the system call.
+@@ -130,6 +133,9 @@ static uint64 (*syscalls[])(void) = {
+   [SYS_mkdir]   = sys_mkdir,
+   [SYS_close]   = sys_close,
+   [SYS_sync]    = sys_sync,
++  [SYS_setlogpriority] = sys_setlogpriority,
++  [SYS_setlogquantum] = sys_setlogquantum,
++  [SYS_getruntime] = sys_getruntime,
+   // clang-format on
+ };
+ 
+diff --git a/kernel/syscall.h b/kernel/syscall.h
+index 5a4a39f..3085b92 100644
+--- a/kernel/syscall.h
++++ b/kernel/syscall.h
+@@ -21,3 +21,6 @@
+ #define SYS_mkdir  20
+ #define SYS_close  21
+ #define SYS_sync   22
++#define SYS_getruntime 23
++#define SYS_setlogquantum 24
++#define SYS_setlogpriority 25
+diff --git a/kernel/sysproc.c b/kernel/sysproc.c
+index cd25557..e304151 100644
+--- a/kernel/sysproc.c
++++ b/kernel/sysproc.c
+@@ -110,3 +110,44 @@ sys_uptime(void)
+   release(&tickslock);
+   return xticks;
+ }
++
++uint64
++sys_getruntime(void)
++{
++  struct proc *p = myproc();
++  acquire(&p->lock);
++  uint64 runtime = p->runtime;
++  release(&p->lock);
++  return runtime;
++}
++
++uint64
++sys_setlogquantum(void)
++{
++  int ticks;
++  argint(0, &ticks);
++  if (ticks < 1 || ticks > 100)
++    return -1;
++
++  // Keep ticks already used so repeated calls cannot defer preemption.
++  struct proc *p = myproc();
++  acquire(&p->lock);
++  p->quantum = ticks;
++  release(&p->lock);
++  return 0;
++}
++
++uint64
++sys_setlogpriority(void)
++{
++  int priority;
++  argint(0, &priority);
++  if (priority < 0 || priority > 10)
++    return -1;
++
++  struct proc *p = myproc();
++  acquire(&p->lock);
++  p->priority = priority;
++  release(&p->lock);
++  return 0;
++}
+diff --git a/kernel/trap.c b/kernel/trap.c
+index 00e99bc..249a826 100644
+--- a/kernel/trap.c
++++ b/kernel/trap.c
+@@ -16,6 +16,22 @@ void kernelvec();
+ 
+ extern int devintr();
+ 
++// Called once per local timer interrupt, with interrupts disabled.
++static void
++processtick(void)
++{
++  struct proc *p = myproc();
++  if (p == 0)
++    return;
++
++  acquire(&p->lock);
++  p->runtime++;
++  int expired = ++p->consumed >= p->quantum;
++  release(&p->lock);
++  if (expired)
++    yield();
++}
++
+ void
+ trapinit(void)
+ {
+@@ -78,13 +94,12 @@ usertrap(void)
+     setkilled(p);
+   }
+ 
++  if (which_dev == 2)
++    processtick();
++
+   if (killed(p))
+     kexit(-1);
+ 
+-  // give up the CPU if this is a timer interrupt.
+-  if (which_dev == 2)
+-    yield();
+-
+   prepare_return();
+ 
+   // the user page table to switch to, for trampoline.S
+@@ -153,9 +168,8 @@ kerneltrap()
+     panic("kerneltrap");
+   }
+ 
+-  // give up the CPU if this is a timer interrupt.
+-  if (which_dev == 2 && myproc() != 0)
+-    yield();
++  if (which_dev == 2)
++    processtick();
+ 
+   // the yield() may have caused some traps to occur,
+   // so restore trap registers for use by kernelvec.S's sepc instruction.
+diff --git a/user/schedtest.h b/user/schedtest.h
+new file mode 100644
+index 0000000..d5e868a
+--- /dev/null
++++ b/user/schedtest.h
+@@ -0,0 +1,74 @@
++// Each child configures itself before the parent opens the start gate.
++// The trace fits in one pipe so recording never needs to wait for space.
++#define SAMPLES 6
++
++static void
++fail(void)
++{
++  printf("scheduling test FAIL\n");
++  exit(1);
++}
++
++static void
++trace(int children, int (*configure)(int), char *events)
++{
++  int ready[2], gate[2], log[2];
++  if (pipe(ready) || pipe(gate) || pipe(log))
++    fail();
++
++  for (int i = 0; i < children; i++) {
++    int pid = fork();
++    if (pid < 0)
++      fail();
++    if (pid == 0) {
++      close(ready[0]);
++      close(gate[1]);
++      char mark = 'A' + i;
++      char token = configure(i) ? 'E' : 'R';
++      if (write(ready[1], &token, 1) != 1 || token == 'E')
++        exit(1);
++      close(ready[1]);
++      // EOF releases all workers together.
++      if (read(gate[0], &token, 1) != 0)
++        exit(1);
++      uint64 start = getruntime();
++      for (int j = 0; j < SAMPLES; j++) {
++        while (getruntime() - start < j)
++          for (volatile int k = 0; k < 10000; k++)
++            ;
++        if (write(log[1], &mark, 1) != 1)
++          exit(1);
++      }
++      while (getruntime() - start < SAMPLES)
++        ;
++      exit(0);
++    }
++  }
++  close(ready[1]);
++  close(log[1]);
++  char token;
++  for (int i = 0; i < children; i++)
++    if (read(ready[0], &token, 1) != 1 || token != 'R')
++      fail();
++  // Let the last ready worker block and release near a fresh timer tick.
++  pause(2);
++  close(gate[1]);
++  for (int i = 0; i < children; i++) {
++    int status;
++    if (wait(&status) < 0 || status != 0)
++      fail();
++  }
++  int n = children * SAMPLES;
++  if (read(log[0], events, n) != n)
++    fail();
++  events[n] = 0;
++  printf("tick trace %s\n", events);
++  for (int i = 0; i < children; i++) {
++    int count = 0;
++    for (int j = 0; j < n; j++)
++      if (events[j] == 'A' + i)
++        count++;
++    if (count != SAMPLES)
++      fail();
++  }
++}
+diff --git a/user/testpriority.c b/user/testpriority.c
+new file mode 100644
+index 0000000..7846b4c
+--- /dev/null
++++ b/user/testpriority.c
+@@ -0,0 +1,24 @@
++#include "kernel/types.h"
++#include "user/user.h"
++#include "schedtest.h"
++
++static int
++configure(int i)
++{
++  return setlogquantum(1) || setlogpriority(i == 0 ? 0 : 10) ||
++         setlogpriority(-1) != -1 || setlogpriority(11) != -1;
++}
++
++int
++main(int argc, char **argv)
++{
++  char events[3 * SAMPLES + 1];
++  printf("A priority 0, B and C priority 10\n");
++  trace(3, configure, events);
++  if (argc == 2 && strcmp(argv[1], "single") == 0 &&
++      strcmp(events, "BCBCBCBCBCBCAAAAAA") &&
++      strcmp(events, "CBCBCBCBCBCBAAAAAA"))
++    fail();
++  printf("testpriority PASS (rejected -1, 11)\n");
++  exit(0);
++}
+diff --git a/user/testquantum.c b/user/testquantum.c
+new file mode 100644
+index 0000000..0577e0f
+--- /dev/null
++++ b/user/testquantum.c
+@@ -0,0 +1,24 @@
++#include "kernel/types.h"
++#include "user/user.h"
++#include "schedtest.h"
++
++static int
++configure(int i)
++{
++  // A keeps the default. Invalid requests must leave B at three ticks.
++  return i && (setlogquantum(3) || setlogquantum(0) != -1 ||
++               setlogquantum(-1) != -1 || setlogquantum(101) != -1);
++}
++
++int
++main(int argc, char **argv)
++{
++  char events[2 * SAMPLES + 1];
++  printf("A default, B quantum 3\n");
++  trace(2, configure, events);
++  if (argc == 2 && strcmp(argv[1], "single") == 0 &&
++      strcmp(events, "ABBBABBBAAAA") && strcmp(events, "BBBABBBAAAAA"))
++    fail();
++  printf("testquantum PASS (rejected -1, 0, 101)\n");
++  exit(0);
++}
+diff --git a/user/testruntime.c b/user/testruntime.c
+new file mode 100644
+index 0000000..f3b796e
+--- /dev/null
++++ b/user/testruntime.c
+@@ -0,0 +1,32 @@
++#include "kernel/types.h"
++#include "user/user.h"
++
++int
++main(void)
++{
++  uint64 before = getruntime();
++  int start = uptime();
++  while (uptime() - start < 5)
++    for (volatile int i = 0; i < 100000; i++)
++      ;
++  uint64 busy = getruntime();
++  pause(5);
++  uint64 slept = getruntime();
++  printf("CPU ticks before=%d busy=%d after pause(5)=%d\n",
++         (int)before, (int)busy, (int)slept);
++
++  int pid = fork();
++  if (pid == 0) {
++    uint64 initial = getruntime();
++    printf("child initial=%d\n", (int)initial);
++    exit(initial >= slept);
++  }
++  int status;
++  if (pid < 0 || wait(&status) != pid || status != 0 ||
++      busy <= before || slept - busy >= 5) {
++    printf("testruntime FAIL\n");
++    exit(1);
++  }
++  printf("testruntime PASS\n");
++  exit(0);
++}
+diff --git a/user/user.h b/user/user.h
+index 29aad59..7506203 100644
+--- a/user/user.h
++++ b/user/user.h
+@@ -25,6 +25,9 @@ char *sys_sbrk(int, int);
+ int pause(int);
+ int uptime(void);
+ int sync(void);
++int setlogpriority(int);
++int setlogquantum(int);
++uint64 getruntime(void);
+ 
+ // ulib.c
+ int stat(const char *, struct stat *);
+diff --git a/user/usys.pl b/user/usys.pl
+index 4d054e8..9bf5ce1 100755
+--- a/user/usys.pl
++++ b/user/usys.pl
+@@ -43,3 +43,6 @@ entry("sbrk");
+ entry("pause");
+ entry("uptime");
+ entry("sync");
++entry("getruntime");
++entry("setlogquantum");
++entry("setlogpriority");

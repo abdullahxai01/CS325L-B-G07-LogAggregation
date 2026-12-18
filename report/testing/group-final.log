@@ -1,0 +1,363 @@
+rm -f -r build/gui
+rm -f build/group_test build/pause_experiment build/collector build/parser build/storage build/collector_worker build/parser_worker build/storage_worker build/process.o build/ipc.o build/signals.o build/threads.o build/queue.o build/sync.o build/scheduling.o build/ipc_test build/launcher build/flush_failure build/thread_injection build/sync_test build/sync_injection build/experiments build/algorithms_test
+Foundation check passed.
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread -c common/process.cpp -o build/process.o
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread -c common/ipc.cpp -o build/ipc.o
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread -c common/signals.cpp -o build/signals.o
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread -c common/threads.cpp -o build/threads.o
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread -c common/queue.cpp -o build/queue.o
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread -c common/sync.cpp -o build/sync.o
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread -c common/scheduling.cpp -o build/scheduling.o
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread module1-zohaib/collector.cpp build/process.o build/ipc.o build/signals.o build/threads.o build/queue.o build/sync.o build/scheduling.o -o build/collector
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread module2-yasir/parser.cpp build/process.o build/ipc.o build/signals.o build/threads.o build/queue.o build/sync.o build/scheduling.o -o build/parser
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread module3-242788/storage.cpp build/process.o build/ipc.o build/signals.o build/threads.o build/queue.o build/sync.o build/scheduling.o -o build/storage
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread module1-zohaib/collector_worker.cpp build/process.o build/ipc.o build/signals.o build/threads.o build/queue.o build/sync.o build/scheduling.o -o build/collector_worker
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread module2-yasir/parser_worker.cpp build/process.o build/ipc.o build/signals.o build/threads.o build/queue.o build/sync.o build/scheduling.o -o build/parser_worker
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread module3-242788/storage_worker.cpp build/process.o build/ipc.o build/signals.o build/threads.o build/queue.o build/sync.o build/scheduling.o -o build/storage_worker
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread launcher.cpp build/signals.o -o build/launcher
+PASS collector: PIDs, success, fork failure, exec failure, exit 42, SIGTERM, EINTR retry, reaping
+PASS parser: PIDs, success, fork failure, exec failure, exit 42, SIGTERM, EINTR retry, reaping
+PASS storage: PIDs, success, fork failure, exec failure, exit 42, SIGTERM, EINTR retry, reaping
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread tests/ipc_test.cpp build/ipc.o build/signals.o -Wl,--wrap=read,--wrap=write -o build/ipc_test
+timeout 15 build/ipc_test
+PASS escaping, malformed records, bounds, EINTR, short reads/writes and EOF
+PASS disconnected FIFO reader, EPIPE and cleanup
+timeout 60 sh tests/test_m2.sh
+PASS three anonymous pipes and drain before wait
+Status queue=0 stored=4 error=none
+PASS raw_logs, parsed_logs, pipeline_status, two sources, archive and cleanup
+Status queue=0 stored=0 error=none
+Status queue=0 stored=1000 error=none
+PASS empty EOF, long valid records and FIFO backpressure
+PASS oversized, malformed and truncated records
+Status queue=0 stored=4 error=none
+PASS live FIFO names, permissions and storage error feedback
+PASS unsafe paths, existing file preservation and bounded missing peer
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread module3-242788/storage.cpp tests/flush_failure.cpp build/process.o build/ipc.o build/signals.o build/threads.o build/queue.o build/sync.o build/scheduling.o -Wl,--wrap=fsync -o build/flush_failure
+timeout 60 sh tests/test_m3.sh
+PASS verified all six concurrent named pthreads in /proc
+Collector sent=9 filtered=2 pending=0
+A-1|1797545310|INFO|INFO before
+A-2|1797545310|WARN|WARN before
+A-3|1797545310|ERROR|ERROR before
+A-4|1797545310|CRITICAL|CRITICAL before
+A-5|1797545310|UNKNOWN|other before
+A-7|1797545310|ERROR|ERROR after
+A-9|1797545310|ERROR|ERROR retained
+PASS SIGUSR1 live ERROR-only reload and invalid rollback, SIGUSR2 live flush 5/6/7, SIGCHLD and cleanup
+PASS injected fsync failure, continued processing and failure status
+PASS unexpected Collector exit and reaping
+PASS repeated SIGINT during blocked reads, archive preserved
+PASS worker-directed SIGINT relayed through launcher
+Collector sent=4686 filtered=0 pending=0
+Collector stopped intake after 4686 records, remaining input unprocessed (unscanned)
+PASS active SIGINT, exact accepted prefix archived, no remaining PIDs or FIFOs
+PASS SIGINT during FIFO startup
+PASS interrupted full FIFO, bounded failure and child cleanup
+PASS bounded shutdown fallback and unconfirmed pending report
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread module1-zohaib/collector.cpp tests/thread_injection.cpp build/process.o build/ipc.o build/signals.o build/threads.o build/queue.o build/sync.o build/scheduling.o -Wl,--wrap=pthread_create,--wrap=write -o build/thread_injection
+timeout 120 sh tests/test_m4.sh
+PASS six roles, distinct Linux TIDs, 1048576-byte stacks, joins and empty input
+ALERT CRITICAL id=A-200 timestamp=1797545319 message=CRITICAL sourceA 200
+Collector sent=12000 filtered=0 pending=0
+Status queue=0 stored=12000 error=none
+Storage cache size=64 capacity=64
+Collector joined=2 capacity=32 peak=32 waits=857 processed=12000
+Parser joined=2 capacity=32 peak=32 waits=1318 processed=12000
+Storage joined=2 capacity=32 peak=32 waits=3691 processed=12000
+PASS run 1: 12000 ordered records, exact IDs/messages, one CRITICAL alert
+ALERT CRITICAL id=A-200 timestamp=1797545320 message=CRITICAL sourceA 200
+Collector sent=12000 filtered=0 pending=0
+Status queue=0 stored=12000 error=none
+Storage cache size=64 capacity=64
+Collector joined=2 capacity=32 peak=32 waits=900 processed=12000
+Parser joined=2 capacity=32 peak=32 waits=1198 processed=12000
+Storage joined=2 capacity=32 peak=32 waits=2727 processed=12000
+PASS run 2: 12000 ordered records, exact IDs/messages, one CRITICAL alert
+ALERT CRITICAL id=A-200 timestamp=1797545321 message=CRITICAL sourceA 200
+Collector sent=12000 filtered=0 pending=0
+Status queue=0 stored=12000 error=none
+Storage cache size=64 capacity=64
+Collector joined=2 capacity=32 peak=32 waits=1124 processed=12000
+Parser joined=2 capacity=32 peak=32 waits=582 processed=12000
+Storage joined=2 capacity=32 peak=32 waits=3422 processed=12000
+PASS run 3: 12000 ordered records, exact IDs/messages, one CRITICAL alert
+ALERT CRITICAL id=A-200 timestamp=1797545322 message=CRITICAL sourceA 200
+Collector sent=12000 filtered=0 pending=0
+Status queue=0 stored=12000 error=none
+Storage cache size=64 capacity=64
+Collector joined=2 capacity=32 peak=32 waits=776 processed=12000
+Parser joined=2 capacity=32 peak=32 waits=493 processed=12000
+Storage joined=2 capacity=32 peak=32 waits=2961 processed=12000
+Collector joined=2 capacity=32 peak=32 waits=776 processed=12000
+PASS slow Forwarder produced backpressure without loss
+PASS pthread_create failure 1, joined 0, children and FIFOs cleaned
+PASS pthread_create failure 2, joined 1, children and FIFOs cleaned
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread tests/sync_test.cpp build/queue.o build/sync.o build/scheduling.o -Wl,--wrap=sem_post -o build/sync_test
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread module1-zohaib/collector.cpp tests/sync_injection.cpp build/process.o build/ipc.o build/signals.o build/threads.o build/queue.o build/sync.o build/scheduling.o -Wl,--wrap=pthread_mutex_init -Wl,--wrap=pthread_mutex_destroy -Wl,--wrap=sem_init -Wl,--wrap=sem_destroy -Wl,--wrap=sem_wait -Wl,--wrap=sem_timedwait -Wl,--wrap=write -Wl,--wrap=kill -o build/sync_injection
+timeout 30 build/sync_test
+PASS failed post rollback on push and pop, record and permits restored
+PASS empty 0/32 -> full 32/0 -> drained 0/32, real wakeups and EOF
+PASS cancellation with empty and full queues, no synthetic permits
+PASS 50000 concurrent ordered transfers, peak=32
+PASS FIFO cache 32000 inserts, 32000 reader lookups, 31936 evictions, capacity=64
+PASS LRU cache 32000 inserts, 32000 reader lookups, 31936 evictions, capacity=64
+timeout 90 sh tests/test_m5.sh
+cleanup sem=0/0 mutex=0/0
+PASS mutex initialization failure rollback and worker cleanup
+cleanup sem=0/0 mutex=1/1
+PASS records initialization failure rollback and worker cleanup
+cleanup sem=1/1 mutex=1/1
+PASS slots initialization failure rollback and worker cleanup
+cleanup sem=2/2 mutex=1/1
+PASS gate initialization failure rollback and worker cleanup
+cleanup sem=3/3 mutex=1/1
+Collector permits records=0 slots=32 empty_waits=258 pending=0
+Parser permits records=0 slots=32 empty_waits=172 pending=0
+Storage permits records=0 slots=32 empty_waits=91 pending=0
+Collector joined=2 capacity=32 peak=32 waits=269 processed=2344
+Collector sent=2344 filtered=0 pending=0
+PASS SIGINT with producer waiting for slots, exact accepted prefix archived
+cleanup sem=3/3 mutex=1/1
+Collector permits records=0 slots=32 empty_waits=2 pending=0
+Parser permits records=0 slots=32 empty_waits=4 pending=0
+Storage permits records=0 slots=32 empty_waits=4 pending=0
+PASS SIGINT with consumer waiting for records, EOF and zero pending
+cleanup sem=3/3 mutex=1/1
+Alert context previous_id=A-1 severity=INFO
+PASS live cache lookup by Alert after Archive insert
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread tests/algorithms_test.cpp build/scheduling.o build/sync.o -o build/algorithms_test
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread experiments/run.cpp build/scheduling.o build/sync.o -o build/experiments
+./build/experiments
+FCFS J1[0,5) J2[5,8) J3[8,9) J4[9,11) waits 0 4 6 7 mean=4.25 simulated ms
+RR J1[0,2) J2[2,4) J3[4,5) J4[5,7) J1[7,9) J2[9,10) J1[10,11) waits 6 6 2 3 mean=4.25 simulated ms
+SJF J1[0,5) J3[5,6) J4[6,8) J2[8,11) waits 0 7 3 4 mean=3.5 simulated ms
+Priority J1[0,5) J4[5,7) J3[7,8) J2[8,11) waits 0 7 5 3 mean=3.75 simulated ms
+FIFO A:miss B:miss C:miss A:hit D:miss A:miss hits=1 evictions=2
+LRU A:miss B:miss C:miss A:hit D:miss A:hit hits=2 evictions=1
+python3 experiments/plot.py
+timeout 15 build/algorithms_test
+PASS scheduling traces, arrivals, RR boundaries, remaining time, ties, idle, formulas and invalid jobs
+PASS FIFO/LRU eviction, recency, duplicate keys, capacity and accounting
+timeout 30 python3 tests/check_results.py
+PASS all CSV rows independently recomputed on matched workloads and all SVG data points checked
+PASS byte-identical regeneration of three CSVs and three graphs
+timeout 100 python3 tests/test_m6.py
+PASS 12 live policy combinations, unequal sources, RR quantum 1 and 3, stable IDs, empty input
+PASS invalid live policies, capacities and quanta rejected
+PASS RR + sjf + fifo: 12000 exact records, 11936 evictions, one CRITICAL alert
+PASS RR + priority + lru: 12000 exact records, 11936 evictions, one CRITICAL alert
+B7_COLLECTOR=rr B7_QUANTUM=2 B7_PARSER=priority B7_CACHE=lru timeout 60 sh tests/test_m3.sh
+PASS verified all six concurrent named pthreads in /proc
+Collector sent=9 filtered=2 pending=0
+A-4|1797545341|CRITICAL|CRITICAL before
+A-3|1797545341|ERROR|ERROR before
+A-2|1797545341|WARN|WARN before
+A-1|1797545341|INFO|INFO before
+A-5|1797545341|UNKNOWN|other before
+A-7|1797545341|ERROR|ERROR after
+A-9|1797545341|ERROR|ERROR retained
+PASS SIGUSR1 live ERROR-only reload and invalid rollback, SIGUSR2 live flush 5/6/7, SIGCHLD and cleanup
+PASS injected fsync failure, continued processing and failure status
+PASS unexpected Collector exit and reaping
+PASS repeated SIGINT during blocked reads, archive preserved
+PASS worker-directed SIGINT relayed through launcher
+Collector sent=5493 filtered=0 pending=0
+Collector stopped intake after 5493 records, remaining input unprocessed (unscanned)
+PASS active SIGINT, exact accepted prefix archived, no remaining PIDs or FIFOs
+PASS SIGINT during FIFO startup
+PASS interrupted full FIFO, bounded failure and child cleanup
+PASS bounded shutdown fallback and unconfirmed pending report
+cmake -S app -B build/gui -DCMAKE_BUILD_TYPE=Release
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE  
+-- Performing Test HAVE_STDATOMIC
+-- Performing Test HAVE_STDATOMIC - Success
+-- Found WrapAtomic: TRUE  
+-- Found OpenGL: /usr/lib/x86_64-linux-gnu/libOpenGL.so   
+-- Found WrapOpenGL: TRUE  
+-- Could NOT find XKB (missing: XKB_LIBRARY XKB_INCLUDE_DIR) (Required is at least version "0.5.0")
+-- Found WrapVulkanHeaders: /usr/include  
+-- Qt SVG unavailable, using system librsvg
+-- Configuring done (11.7s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/tmp.b5p6seofBJ/build/gui
+cmake --build build/gui
+gmake[1]: Entering directory '/tmp/tmp.b5p6seofBJ/build/gui'
+gmake[2]: Entering directory '/tmp/tmp.b5p6seofBJ/build/gui'
+gmake[3]: Entering directory '/tmp/tmp.b5p6seofBJ/build/gui'
+gmake[3]: Leaving directory '/tmp/tmp.b5p6seofBJ/build/gui'
+gmake[3]: Entering directory '/tmp/tmp.b5p6seofBJ/build/gui'
+[  7%] Building CXX object CMakeFiles/panel.dir/dashboard.cpp.o
+[ 15%] Building CXX object CMakeFiles/panel.dir/pipeline.cpp.o
+[ 23%] Building CXX object CMakeFiles/panel.dir/graphs.cpp.o
+[ 30%] Building CXX object CMakeFiles/panel.dir/tmp/tmp.b5p6seofBJ/common/ipc.cpp.o
+[ 38%] Building CXX object CMakeFiles/panel.dir/tmp/tmp.b5p6seofBJ/common/signals.cpp.o
+[ 46%] Linking CXX static library libpanel.a
+gmake[3]: Leaving directory '/tmp/tmp.b5p6seofBJ/build/gui'
+[ 46%] Built target panel
+gmake[3]: Entering directory '/tmp/tmp.b5p6seofBJ/build/gui'
+gmake[3]: Leaving directory '/tmp/tmp.b5p6seofBJ/build/gui'
+gmake[3]: Entering directory '/tmp/tmp.b5p6seofBJ/build/gui'
+[ 53%] Building CXX object CMakeFiles/dashboard.dir/main.cpp.o
+[ 61%] Linking CXX executable dashboard
+gmake[3]: Leaving directory '/tmp/tmp.b5p6seofBJ/build/gui'
+[ 61%] Built target dashboard
+gmake[3]: Entering directory '/tmp/tmp.b5p6seofBJ/build/gui'
+gmake[3]: Leaving directory '/tmp/tmp.b5p6seofBJ/build/gui'
+[ 61%] Built target dashboard_test_autogen_timestamp_deps
+gmake[3]: Entering directory '/tmp/tmp.b5p6seofBJ/build/gui'
+gmake[3]: Leaving directory '/tmp/tmp.b5p6seofBJ/build/gui'
+gmake[3]: Entering directory '/tmp/tmp.b5p6seofBJ/build/gui'
+[ 69%] Automatic MOC for target dashboard_test
+gmake[3]: Leaving directory '/tmp/tmp.b5p6seofBJ/build/gui'
+[ 69%] Built target dashboard_test_autogen
+gmake[3]: Entering directory '/tmp/tmp.b5p6seofBJ/build/gui'
+gmake[3]: Leaving directory '/tmp/tmp.b5p6seofBJ/build/gui'
+gmake[3]: Entering directory '/tmp/tmp.b5p6seofBJ/build/gui'
+[ 76%] Building CXX object CMakeFiles/dashboard_test.dir/dashboard_test_autogen/mocs_compilation.cpp.o
+[ 84%] Building CXX object CMakeFiles/dashboard_test.dir/tmp/tmp.b5p6seofBJ/tests/dashboard_test.cpp.o
+[ 92%] Linking CXX executable dashboard_test
+gmake[3]: Leaving directory '/tmp/tmp.b5p6seofBJ/build/gui'
+[100%] Built target dashboard_test
+gmake[2]: Leaving directory '/tmp/tmp.b5p6seofBJ/build/gui'
+gmake[1]: Leaving directory '/tmp/tmp.b5p6seofBJ/build/gui'
+QT_QPA_PLATFORM=offscreen timeout 90 build/gui/dashboard_test
+********* Start testing of DashboardTest *********
+Config: Using QtTest library 6.4.2, Qt 6.4.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 13.2.0), ubuntu 24.04
+QINFO  : DashboardTest::initTestCase() Display "offscreen"
+PASS   : DashboardTest::initTestCase()
+QWARN  : DashboardTest::pipeline() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::pipeline() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::pipeline() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::pipeline() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::pipeline() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::pipeline() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::pipeline() This plugin does not support propagateSizeHints()
+QINFO  : DashboardTest::pipeline() Parser rows 4 archived 3 evicted ID found and escaped message matched "Stored 3     Cache size 1     Evictions 2\nHits 0     Misses 1     Hit rate 0.00%"
+PASS   : DashboardTest::pipeline()
+QWARN  : DashboardTest::archiveKeyboard(completed) This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::archiveKeyboard(completed) This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::archiveKeyboard(completed) This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::archiveKeyboard(completed) This plugin does not support propagateSizeHints()
+QINFO  : DashboardTest::archiveKeyboard(completed) "Completed" focus on opening search QLineEdit(0x5a1e0a0a9490, name="archiveQuery") query enabled true readOnly false
+QINFO  : DashboardTest::archiveKeyboard(completed) Typed "a-1" found "A-1"
+PASS   : DashboardTest::archiveKeyboard(completed)
+QWARN  : DashboardTest::archiveKeyboard(stopped) This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::archiveKeyboard(stopped) This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::archiveKeyboard(stopped) This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::archiveKeyboard(stopped) This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::archiveKeyboard(stopped) This plugin does not support propagateSizeHints()
+QINFO  : DashboardTest::archiveKeyboard(stopped) "Stopped" focus on opening search QLineEdit(0x5a1e0a1d6380, name="archiveQuery") query enabled true readOnly false
+QINFO  : DashboardTest::archiveKeyboard(stopped) Typed "a-1" found "A-1"
+PASS   : DashboardTest::archiveKeyboard(stopped)
+QWARN  : DashboardTest::transitions() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::transitions() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::transitions() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::transitions() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::transitions() This plugin does not support propagateSizeHints()
+QINFO  : DashboardTest::transitions() Stop from Running archived 3252
+QWARN  : DashboardTest::transitions() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::transitions() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::transitions() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::transitions() This plugin does not support propagateSizeHints()
+QINFO  : DashboardTest::transitions() Stop from Pausing archived 3331
+QWARN  : DashboardTest::transitions() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::transitions() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::transitions() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::transitions() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::transitions() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::transitions() This plugin does not support propagateSizeHints()
+QINFO  : DashboardTest::transitions() Stop from Resuming archived 3808
+PASS   : DashboardTest::transitions()
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QINFO  : DashboardTest::shutdown() "Collector" "PID 2367   Worker 2371 · running" "Queue  0 / 32"
+QINFO  : DashboardTest::shutdown() "Parser" "PID 2368   Worker 2370 · running" "Queue  7 / 32"
+QINFO  : DashboardTest::shutdown() "Storage" "PID 2369   Worker 2376 · running" "Queue  0 / 32"
+QINFO  : DashboardTest::shutdown() SIGUSR2 "Flushed 1373 records" SIGUSR1 reload and rollback, timer ticks 14
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QINFO  : DashboardTest::shutdown() Confirmed "PGID 2367" "Last live pause   2.043791 ms" "Paused snapshot  17 / 32"
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QINFO  : DashboardTest::shutdown() Stop 11109 8420 2689 pending "0"
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QINFO  : DashboardTest::shutdown() "Collector" "PID 2380   Worker 2384 · running" "Queue  0 / 32"
+QINFO  : DashboardTest::shutdown() "Parser" "PID 2381   Worker 2383 · running" "Queue  0 / 32"
+QINFO  : DashboardTest::shutdown() "Storage" "PID 2382   Worker 2389 · running" "Queue  0 / 32"
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QINFO  : DashboardTest::shutdown() Confirmed "PGID 2380" "Last live pause   3.445329 ms" "Paused snapshot  1 / 32"
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::shutdown() This plugin does not support propagateSizeHints()
+QINFO  : DashboardTest::shutdown() Close 2902 0 2902 pending "0"
+PASS   : DashboardTest::shutdown()
+PASS   : DashboardTest::cleanupTestCase()
+Totals: 7 passed, 0 failed, 0 skipped, 0 blacklisted, 4961ms
+********* Finished testing of DashboardTest *********
+g++ -D_POSIX_C_SOURCE=200809L -std=c++17 -Wall -Wextra -Wpedantic -pthread tests/group_test.cpp build/signals.o -Wl,--wrap=killpg -o build/group_test
+./build/group_test
+PASS invalid, unowned and caller process groups rejected before killpg
+timeout 120 python3 tests/test_pause.py
+PASS measured CSV and 12 SVG points
+complete launcher 2400 group 2401 parents [2401, 2402, 2403] workers [2404, 2410, 2405]
+paused 2401 2.099510 32 32 0
+paused 2401 3.107263 32 32 29
+PASS complete 60000 ordered unique archived, zero pending, reaped and cleaned
+empty launcher 2413 group 2414 parents [2414, 2415, 2416] workers [2417, 2423, 2418]
+paused 2414 1.672420 0 0 0
+PASS empty 1 ordered unique archived, zero pending, reaped and cleaned
+interrupt launcher 2426 group 2427 parents [2427, 2428, 2429] workers [2434, 2430, 2433]
+paused 2427 1.591856 28 0 31
+PASS interrupt 864 ordered unique archived, zero pending, reaped and cleaned
+pausing launcher 2439 group 2440 parents [2440, 2441, 2442] workers [2448, 2443, 2446]
+PASS pausing 802 ordered unique archived, zero pending, reaped and cleaned
+resuming launcher 2452 group 2453 parents [2453, 2454, 2455] workers [2460, 2456, 2459]
+paused 2453 3.001627 0 0 1
+PASS resuming 882 ordered unique archived, zero pending, reaped and cleaned
+failure launcher 2465 group 2466 parents [2466, 2467, 2468] workers [2472, 2475, 2469]
+paused 2466 1.562532 20 11 0
+PASS failed worker detected, reaped and cleaned
+sh run.sh
+Policies collector=fcfs quantum=2 parser=fifo cache=fifo capacity=64
+Archive: logs/run.rwj2rchr/archive.log
+Parser parent PID 2488, child PID 2490
+Thread Parser pid=2488 tid=2491 pthread=138619209643712 stack=1048576
+Thread Filter pid=2488 tid=2492 pthread=138619205449408 stack=1048576
+Storage parent PID 2489, child PID 2493
+Collector parent PID 2487, child PID 2494
+Thread Archive pid=2489 tid=2496 pthread=130436227397312 stack=1048576
+Thread Reader pid=2487 tid=2497 pthread=135039766587072 stack=1048576
+Thread Forwarder pid=2487 tid=2498 pthread=135039763347136 stack=1048576
+Thread Alert pid=2489 tid=2495 pthread=130436231591616 stack=1048576
+Collector SIGCHLD for PID 2494
+Collector permits records=0 slots=32 empty_waits=2 pending=0
+Collector joined=2 capacity=32 peak=3 waits=0 processed=4
+Parser permits records=0 slots=32 empty_waits=3 pending=0
+Parser joined=2 capacity=32 peak=4 waits=0 processed=4
+Parser worker exited with status 0
+Parser filtered=0
+Storage permits records=0 slots=32 empty_waits=4 pending=0
+Storage joined=2 capacity=32 peak=3 waits=0 processed=4
+Storage worker exited with status 0
+Storage flushed=4
+Storage cache size=4 capacity=64
+Cache lookups=0 hits=0 misses=0 evictions=0 hit_rate=0%
+Collector worker exited with status 0
+Status queue=0 stored=4 error=none
+Collector sent=4 filtered=0 pending=0
+Full suite and CLI passed

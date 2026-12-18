@@ -2,8 +2,8 @@ Zohaib Hayat — Collectors (B7)
 Study and module responsibility pack, not a standalone build or authorship record.
 
 PRIMARY FILES
-collector/collector.cpp
-collector/collector_worker.cpp
+module1-zohaib/collector.cpp
+module1-zohaib/collector_worker.cpp
 samples/a.log
 samples/b.log
 experiments/collector_results.csv
@@ -27,12 +27,12 @@ common/sync.cpp
 common/sync.h
 common/threads.cpp
 common/threads.h
-gui/dashboard.cpp
-gui/dashboard.h
-gui/graphs.cpp
-gui/pipeline.cpp
-gui/main.cpp
-gui/CMakeLists.txt
+app/dashboard.cpp
+app/dashboard.h
+app/graphs.cpp
+app/pipeline.cpp
+app/main.cpp
+app/CMakeLists.txt
 experiments/run.cpp
 experiments/plot.py
 launcher.cpp

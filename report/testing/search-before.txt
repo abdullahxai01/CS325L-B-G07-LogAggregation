@@ -1,0 +1,22 @@
+********* Start testing of DashboardTest *********
+Config: Using QtTest library 6.4.2, Qt 6.4.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 13.2.0), ubuntu 24.04
+QINFO  : DashboardTest::initTestCase() Display "offscreen"
+PASS   : DashboardTest::initTestCase()
+QWARN  : DashboardTest::archiveKeyboard(completed) This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::archiveKeyboard(completed) This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::archiveKeyboard(completed) This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::archiveKeyboard(completed) This plugin does not support propagateSizeHints()
+QINFO  : DashboardTest::archiveKeyboard(completed) "Completed" focus on opening search QTabBar(0x580161c142f0, name="qt_tabwidget_tabbar") query enabled true readOnly false
+QINFO  : DashboardTest::archiveKeyboard(completed) Typed "a-1" found "A-1"
+PASS   : DashboardTest::archiveKeyboard(completed)
+QWARN  : DashboardTest::archiveKeyboard(stopped) This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::archiveKeyboard(stopped) This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::archiveKeyboard(stopped) This plugin does not support propagateSizeHints()
+QWARN  : DashboardTest::archiveKeyboard(stopped) This plugin does not support propagateSizeHints()
+QINFO  : DashboardTest::archiveKeyboard(stopped) "Stopped" focus on opening search QTabBar(0x580161c92180, name="qt_tabwidget_tabbar") query enabled true readOnly false
+QWARN  : DashboardTest::archiveKeyboard(stopped) This plugin does not support propagateSizeHints()
+QINFO  : DashboardTest::archiveKeyboard(stopped) Typed "a-1" found "A-1"
+PASS   : DashboardTest::archiveKeyboard(stopped)
+PASS   : DashboardTest::cleanupTestCase()
+Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 985ms
+********* Finished testing of DashboardTest *********
