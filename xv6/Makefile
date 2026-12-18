@@ -147,6 +147,8 @@ UPROGS=\
 	$U/_grind\
 	$U/_wc\
 	$U/_zombie\
+	$U/_testpriority\
+	$U/_testquantum\
 	$U/_testruntime\
 	$U/_logstress\
 	$U/_forphan\

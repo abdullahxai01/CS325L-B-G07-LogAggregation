@@ -125,6 +125,9 @@ found:
   p->pid = allocpid();
   p->state = USED;
   p->runtime = 0;
+  p->quantum = 1;
+  p->priority = 5;
+  p->consumed = 0;
 
   // Allocate a trapframe page.
   if ((p->trapframe = (struct trapframe *)kalloc()) == 0) {
@@ -432,6 +435,7 @@ scheduler(void)
   struct proc *p;
   struct cpu *c = mycpu();
 
+  int next = 0;
   c->proc = 0;
   for (;;) {
     // The most recent process to run may have had interrupts
@@ -442,31 +446,41 @@ scheduler(void)
     intr_on();
     intr_off();
 
-    int found = 0;
-    for (p = proc; p < &proc[NPROC]; p++) {
+    // Start after this CPU's last winner. Keep the first equal priority.
+    int best = -1;
+    int priority = -1;
+    for (int i = 0; i < NPROC; i++) {
+      int slot = (next + i) % NPROC;
+      p = &proc[slot];
       acquire(&p->lock);
-      if (p->state == RUNNABLE) {
-        // Switch to chosen process.  It is the process's job
-        // to release its lock and then reacquire it
-        // before jumping back to us.
-        p->state = RUNNING;
-        c->proc = p;
-        swtch(&c->context, &p->context);
-
-        // Don't re-enable interrupts on release.
-        mycpu()->intena = 0;
-
-        // Process is done running for now.
-        // It should have changed its p->state before coming back.
-        c->proc = 0;
-        found = 1;
+      if (p->state == RUNNABLE && p->priority > priority) {
+        best = slot;
+        priority = p->priority;
       }
       release(&p->lock);
     }
-    if (found == 0) {
-      // nothing to run; stop running on this core until an interrupt.
+    if (best < 0) {
       asm volatile("wfi");
+      continue;
     }
+
+    // Another CPU may have taken the winner while we scanned.
+    p = &proc[best];
+    acquire(&p->lock);
+    if (p->state != RUNNABLE || p->priority != priority) {
+      release(&p->lock);
+      continue;
+    }
+    next = (best + 1) % NPROC;
+    p->state = RUNNING;
+    p->consumed = 0;
+    c->proc = p;
+    swtch(&c->context, &p->context);
+
+    // Don't re-enable interrupts on release.
+    mycpu()->intena = 0;
+    c->proc = 0;
+    release(&p->lock);
   }
 }
 

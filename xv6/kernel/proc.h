@@ -85,6 +85,9 @@ struct proc {
   // p->lock must be held when using these:
   enum procstate state; // Process state
   uint64 runtime;       // CPU timer ticks since allocation
+  int quantum;          // Ticks allowed per dispatch
+  int consumed;         // Ticks used since dispatch
+  int priority;         // 0 (lowest) through 10 (highest)
   void *chan;           // If non-zero, sleeping on chan
   int killed;           // If non-zero, have been killed
   int xstate;           // Exit status to be returned to parent's wait

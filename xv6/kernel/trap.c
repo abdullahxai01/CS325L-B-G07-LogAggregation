@@ -26,8 +26,10 @@ processtick(void)
 
   acquire(&p->lock);
   p->runtime++;
+  int expired = ++p->consumed >= p->quantum;
   release(&p->lock);
-  yield();
+  if (expired)
+    yield();
 }
 
 void

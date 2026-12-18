@@ -120,3 +120,34 @@ sys_getruntime(void)
   release(&p->lock);
   return runtime;
 }
+
+uint64
+sys_setlogquantum(void)
+{
+  int ticks;
+  argint(0, &ticks);
+  if (ticks < 1 || ticks > 100)
+    return -1;
+
+  // Keep ticks already used so repeated calls cannot defer preemption.
+  struct proc *p = myproc();
+  acquire(&p->lock);
+  p->quantum = ticks;
+  release(&p->lock);
+  return 0;
+}
+
+uint64
+sys_setlogpriority(void)
+{
+  int priority;
+  argint(0, &priority);
+  if (priority < 0 || priority > 10)
+    return -1;
+
+  struct proc *p = myproc();
+  acquire(&p->lock);
+  p->priority = priority;
+  release(&p->lock);
+  return 0;
+}

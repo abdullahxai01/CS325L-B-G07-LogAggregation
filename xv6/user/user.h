@@ -25,6 +25,8 @@ char *sys_sbrk(int, int);
 int pause(int);
 int uptime(void);
 int sync(void);
+int setlogpriority(int);
+int setlogquantum(int);
 uint64 getruntime(void);
 
 // ulib.c
