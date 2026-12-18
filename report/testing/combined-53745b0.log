@@ -1,0 +1,38 @@
+CPUS=1
+
+xv6 kernel is booting
+
+init: starting sh
+$ testquantum single
+A default, B quantum 3
+tick trace ABBBABBBAAAA
+testquantum PASS (rejected -1, 0, 101)
+$ testpriority single
+A priority 0, B and C priority 10
+tick trace BCBCBCBCBCBCAAAAAA
+testpriority PASS (rejected -1, 11)
+$ testruntime
+CPU ticks before=0 busy=5 after pause(5)=5
+child initial=0
+testruntime PASS
+$ QEMU: Terminated
+CPUS=3
+
+xv6 kernel is booting
+
+hart 1 starting
+hart 2 starting
+init: starting sh
+$ testquantum
+A default, B quantum 3
+tick trace ABABABABABAB
+testquantum PASS (rejected -1, 0, 101)
+$ testpriority
+A priority 0, B and C priority 10
+tick trace BCABCABCABCABCABCA
+testpriority PASS (rejected -1, 11)
+$ testruntime
+CPU ticks before=0 busy=5 after pause(5)=5
+child initial=0
+testruntime PASS
+$ QEMU: Terminated

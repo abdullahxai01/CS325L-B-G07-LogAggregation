@@ -3,9 +3,27 @@
 - [ ] Confirm which specification governs. B7_Specification_Editable.docx lists getruntime and testruntime as implemented. B7_Specification.pdf and B7_Specification_Updated.docx list getwritecount and testwritecount.
 - [ ] Obtain the instructor's exact Deliverable 2 sheet. Check names, IDs, required folder and archive names, report format, screenshots, signatures, deadline and any demonstration requirements against it. The local B7 specification describes project scope.
 - [ ] Zohaib Hayat and Yasir Hadi must supply registration IDs and review chapters, patch attribution and shared work. Update the PDF before sign-off. Confirm Abdullah's chapter, recorded evidence and AI assistance disclosure with the group.
-- [ ] On a real desktop follow docs/extra-feature.md and report/screenshots/README.md. Check scaling, labels and graphs across tabs. Capture running counts, reload and flush acknowledgments, CRITICAL alerts, pause state, stable counts, resumed progress and Stop while paused. Verify keyboard focus, matching and empty archive searches after completion and Stop. Record actual screenshots and results.
+- [ ] Confirm whether member1.patch and member2.patch need individual git format-patch mailboxes and whether member3.patch may be scoped to a shared commit. Verify scheduler attribution with the group.
+- [x] Abdullah reported a flush acknowledgment, cache rates, Pause, Resume to completion, a separate Stop after Pause and a B-3 match after restart and completion. See the Storage chapter for counts.
+- [ ] Check desktop scaling, graph labels, keyboard focus, reload, CRITICAL alerts, stable paused counts and empty searches. Verify manual search in the same session after Stop. Automation covers that case. Capture real screenshots including the previously observed states using report/screenshots/README.md.
 - [ ] Review group logs, patch order and ignored files. Repeat tests from a clean checkout before release. Check the repository and all Git history/config for credentials, private data, hooks and unrelated files before sharing .git. Resolve concerns before packaging.
 - [ ] Review staged changes and obtain explicit commit approval. Obtain separate authorization for remote publication, tag, archive and Classroom upload.
+
+## Individual patch and submission format
+
+The editable specification assigns getruntime and testruntime to Abdullah. The PDF and Updated DOCX specify getwritecount and testwritecount. The group implemented the runtime version pending instructor confirmation.
+
+Muhammad Abdullah Akram (242788) is the recorded author of 7a532e0. The mailbox patches/member3.patch matches git format-patch -1 7a532e0 --stdout -- xv6/Makefile xv6/kernel xv6/user. It includes ten runtime-related files from a commit that also covers Storage and shared integration.
+
+Apply this mailbox at the project root on 92a49f7. The independent results above cover the earlier xv6/getruntime-242788.patch variant for an xv6 root. The original mailbox checks in report/testing/member3-mailbox.txt predate the current export.
+
+Confirm whether a path-limited export from a shared commit is acceptable. The two scheduler patches are plain diffs. Their individual authorship and any requirement for separate authored commits or format-patch mailboxes remain open.
+
+## Group report sources
+
+Run `python3 report/render.py` from the repository root with ReportLab, PyMuPDF, DejaVu Sans and librsvg/Cairo installed. The renderer uses the preceding section to update the embedded chapter. The individual PDF and Markdown preserve the earlier submission.
+
+Commit `97e5ec2` integrated all three calls. Commit `53745b0` added the revised patches and [collector](../graphs/collector_results.csv), [parser](../graphs/parser_results.csv), [storage](../graphs/storage_results.csv) and [pause](../graphs/pause_results.csv) data. See [verification notes](testing/README.md) for the current combined patch procedure and [QEMU output](testing/combined-53745b0.log).
 
 ## Commands for later use only
 

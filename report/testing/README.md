@@ -13,3 +13,35 @@ Run from the repository root. The group tests used a disposable Linux source cop
 | group-preserved.log | SHA-256 verification of 28 existing files. |
 
 The original pause timings remain the basis for the report. The new measurements reflect a different host load and are separate evidence. Earlier files without the group prefix include exploratory failures and Abdullah’s corrected runs.
+
+## Combined verification at 53745b0
+
+[QEMU transcript](combined-53745b0.log) records all three tests passing on both CPU counts. The older group-xv6.log and the setup in tests/verify_combined.sh use the previous patch layout. For the current export, run from the project root. The last command reuses just the Python QEMU harness from that script.
+
+```bash
+set -eo pipefail
+root=$PWD
+work=$(mktemp -d)
+git format-patch -1 7a532e0 --stdout -- xv6/Makefile xv6/kernel xv6/user | cmp - patches/member3.patch
+git diff 92a49f7 97e5ec2 -- xv6 | cmp - patches/combined.patch
+git archive 92a49f7 xv6 | tar -xC "$work"
+git -C "$work" apply --check "$root/patches/combined.patch"
+git -C "$work" apply "$root/patches/combined.patch"
+git -C "$work" apply --reverse --check "$root/patches/combined.patch"
+git apply --reverse --check patches/combined.patch
+mkdir "$work/team"
+git archive 92a49f7 xv6 | tar -xC "$work/team"
+for i in 3 1 2; do
+  git -C "$work/team" apply "$root/patches/member$i.patch"
+done
+for f in Makefile kernel user; do
+  diff -qr "$work/team/xv6/$f" "$work/xv6/$f"
+done
+(
+  cd "$work/xv6"
+  make -s -j4 kernel/kernel fs.img
+  sed -n '/^python3 -u/,$p' "$root/tests/verify_combined.sh" | bash
+)
+```
+
+Both byte comparisons and the source comparisons passed. The forward and reverse compatibility checks passed. Git reported whitespace warnings in embedded patch text and mode warnings for user/usys.pl on the individual route. The linker reported RWX segments for the kernel and _forktest. The new run covered the three named tests only.
